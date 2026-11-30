@@ -1,5 +1,6 @@
 # Roadmap
 - [ ] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
+- [ ] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of gross revenue entirely to the expert, with no Area Partner share.
 - [ ] Verify Solar rules and shared-service regressions; external Customer/Expert App screens require separate source access.
 - [x] Add audited courier emergency overrides with mandatory reasons, normal payout/billing paths, stop badges and order filtering; keep Area Partners Clean-only. Four rule tests and rolled-back SQL checks passed.
 - [x] Complete the single matching Sushant delivery 893B649C: Completed, drop completed, ₹21 normal payout exactly once, ₹31.50 bill unchanged, override audited.
