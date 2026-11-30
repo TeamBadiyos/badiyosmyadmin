@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Add independent Clean Solar GST at 18%, Active, with existing audited Edit controls; verify Solar-only checkout lookup and unchanged other taxes.
+- [x] Add independent Clean Solar GST at 18%, Active, with existing audited Edit controls; rolled-back checkout isolation/disabled-tax tests passed and other taxes preserved. Signed-in Tax Settings checks unavailable for user-managed Supabase.
 - [x] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
 - [x] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of net price excluding GST entirely to the expert, with no Area Partner share; snapshot protects historical earnings.
 - [x] Confirm Solar GST-exclusive prices and 70% net payout base; all five existing plans and future plans default Solar OFF/0%. Six unit tests and rolled-back checkout/booking/payout/plan checks passed; Coming Soon and Home/Auto preserved. Signed-in Solar screens unavailable with external Supabase.
