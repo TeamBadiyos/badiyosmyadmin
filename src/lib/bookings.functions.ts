@@ -75,7 +75,7 @@ export type ListBookingsInput = {
   pageSize?: number;
   includeDeleted?: boolean;
   search?: string | null; // customer / expert name or phone
-  cleanKind?: "maid" | "wash" | null;
+  cleanKind?: "maid" | "wash" | "solar" | null;
   rating?: string | null; // "low" (1–3★) or "1".."5"
 };
 
@@ -154,10 +154,11 @@ export const listBookings = createServerFn({ method: "POST" })
     if (data.cleanKind) {
       const { data: washCats } = await context.supabase
         .from("service_categories")
-        .select("id")
-        .ilike("name", "%auto care%");
-      const ids = ((washCats ?? []) as { id: string }[]).map((c) => c.id);
-      if (data.cleanKind === "wash") {
+        .select("id, slug")
+        .or("name.ilike.%auto care%,slug.like.solar-cleaning%");
+      const cats = (washCats ?? []) as { id: string; slug: string }[];
+      const ids = cats.filter((c) => data.cleanKind === "maid" || (data.cleanKind === "solar" ? c.slug.startsWith("solar-cleaning") : !c.slug.startsWith("solar-cleaning"))).map((c) => c.id);
+      if (data.cleanKind === "wash" || data.cleanKind === "solar") {
         if (!ids.length) return { rows: [], total: 0, page, pageSize };
         q = q.in("service_category_id", ids);
       } else if (ids.length) {

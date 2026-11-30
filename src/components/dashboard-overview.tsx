@@ -23,6 +23,7 @@ const inr = (n: unknown) => "₹" + Math.round(Number(n || 0)).toLocaleString("e
 const ROWS: { key: BoardService; nav: string; live: boolean }[] = [
   { key: "maid", nav: "maid-bookings", live: false },
   { key: "wash", nav: "wash-bookings", live: false },
+  { key: "solar", nav: "solar-bookings", live: false },
   { key: "store", nav: "store-orders", live: true },
   { key: "food", nav: "food-orders", live: true },
   { key: "parcel", nav: "courier-orders", live: true },

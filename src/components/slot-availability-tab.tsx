@@ -1,3 +1,4 @@
+import { categoryServiceGroup } from "@/lib/solar";
 import { useCity } from "@/lib/city-scope";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -38,7 +39,7 @@ function useCap(group: CapGroup, date: string) {
 
 export function SlotAvailabilityTab({ group = "clean" }: { group?: CapGroup } = {}) {
   const isWash = group === "wash";
-  const Who = isWash ? "Washers" : "Maids";
+  const Who = group === "solar" ? "Solar experts" : isWash ? "Washers" : "Maids";
   const [date, setDate] = useState(istDate());
   const [openBand, setOpenBand] = useState<Band | null>(null);
   const qc = useQueryClient();
@@ -51,7 +52,7 @@ export function SlotAvailabilityTab({ group = "clean" }: { group?: CapGroup } = 
   const bandFn = useServerFn(setBandCapacity);
   const [defInput, setDefInput] = useState("");
   const defMut = useMutation({
-    mutationFn: (v: string) => setFn({ data: { key: isWash ? "wash_default_slot_capacity" : "default_slot_capacity", value: v, cityId } }),
+    mutationFn: (v: string) => setFn({ data: { key: group === "solar" ? "solar_default_slot_capacity" : isWash ? "wash_default_slot_capacity" : "default_slot_capacity", value: v, cityId } }),
     onSuccess: () => { toast.success("Saved"); setDefInput(""); refresh(); },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -219,8 +220,7 @@ function BandBookings({ group, date, band, onClose }: { group: CapGroup; date: s
     },
   });
   const rows = (q.data ?? []).filter((r) => {
-    const isW = r.service_categories?.slug === "car-bike-wash";
-    if ((group === "wash") !== isW) return false;
+    if (categoryServiceGroup(r.service_categories?.slug) !== group) return false;
     const m = slotMinutes(r.scheduled_time_slot);
     return m != null && m >= band.start_min && m < band.end_min;
   });
@@ -324,9 +324,9 @@ export function CleanCapacitySettings({ group = "clean" }: { group?: CapGroup })
       <div className={row}>
         <div className="min-w-0"><p className="text-[14px] font-semibold text-foreground">Automatic capacity</p><p className="text-[12px] text-muted-foreground">Slots close by themselves when all experts are booked.</p></div>
         <Switch label="Automatic capacity" on={!!cap?.enabled} disabled={!cap || setMut.isPending}
-          onClick={() => cap && confirm(cap.enabled ? "Turn automatic capacity OFF?" : "Turn automatic capacity ON?") && setMut.mutate({ key: "slot_capacity_enabled", value: cap.enabled ? "0" : "1" })} />
+          onClick={() => cap && confirm(cap.enabled ? "Turn automatic capacity OFF?" : "Turn automatic capacity ON?") && setMut.mutate({ key: group === "solar" ? "solar_slot_capacity_enabled" : "slot_capacity_enabled", value: cap.enabled ? "0" : "1" })} />
       </div>
-      {!isWash && (
+      {group === "clean" && (
         <div className={row}>
           <div className="min-w-0"><p className="text-[14px] font-semibold text-foreground">Count source</p><p className="text-[12px] text-muted-foreground">Manual uses the number you set; Live online uses experts online now.</p></div>
           <div className="flex gap-2">

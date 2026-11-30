@@ -66,7 +66,7 @@ export function ExpertsPage({
   role: StaffRole | null;
   initialOnlineOnly?: boolean;
   /** Team tab: only Experts with an approved maid (Home) or wash (Auto) skill. */
-  skill?: "maid" | "wash" | "rider";
+  skill?: "maid" | "wash" | "solar" | "rider";
 }) {
   const canManage = role === "super_admin" || role === "ops_manager";
   const noDevFn = useServerFn(listExpertsWithoutDevice);
@@ -81,7 +81,7 @@ export function ExpertsPage({
     initialOnlineOnly ? "online_free" : "",
   );
   const [mode, setMode] = useUrlState<string>("mode", "");
-  const [skillF, setSkillF] = useUrlState<"" | "maid" | "wash" | "rider">("skill", "");
+  const [skillF, setSkillF] = useUrlState<"" | "maid" | "wash" | "solar" | "rider">("skill", "");
   const [moreOpen, setMoreOpen] = useState(false);
   const [page, setPage] = useUrlState<number>("page", 1);
   const [pageSize, setPageSize] = useUrlState<number>("size", 25);
@@ -158,7 +158,7 @@ export function ExpertsPage({
       const ids = new Set<string>();
       for (const r of (data ?? []) as unknown as Array<{ expert_id: string; service_category_id: string; service_categories: { slug: string } | null }>) {
         const slug = r.service_categories?.slug ?? "";
-        if (effSkill === "wash" ? slug === "car-bike-wash" : CLEAN_SLUGS.has(slug)) ids.add(r.expert_id);
+        if (effSkill === "solar" ? slug.startsWith("solar-cleaning") : effSkill === "wash" ? slug === "car-bike-wash" : CLEAN_SLUGS.has(slug)) ids.add(r.expert_id);
       }
       return ids;
     },
@@ -305,6 +305,7 @@ export function ExpertsPage({
             <option value="">All skills</option>
             <option value="maid">Maid</option>
             <option value="wash">Washer</option>
+            <option value="solar">Solar</option>
             <option value="rider">Rider</option>
           </Filter>
         )}

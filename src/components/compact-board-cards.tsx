@@ -15,7 +15,7 @@ import { listCourierRiders, reassignRider, type CourierOrderRow } from "@/lib/co
 import type { CommerceOrder } from "@/lib/commerce.functions";
 
 // Same no-accept limit as Settings → Alerts.
-export function useWaitLimit(svc: "maid" | "wash" | "store" | "food" | "parcel") {
+export function useWaitLimit(svc: "maid" | "wash" | "solar" | "store" | "food" | "parcel") {
   const fn = useServerFn(getDispatchConfig);
   const q = useQuery({ queryKey: ["dispatch-config"], queryFn: () => fn(), staleTime: 60_000 });
   const v = q.data?.noAcceptByService?.[svc];
@@ -39,10 +39,11 @@ const ALERT_LABEL: Record<string, string> = {
   pickup_delayed: "Pickup delayed",
 };
 
-type Svc = "maid" | "wash" | "store" | "food" | "parcel";
+type Svc = "maid" | "wash" | "solar" | "store" | "food" | "parcel";
 const SVC: Record<Svc, { label: string; strip: string }> = {
   maid: { label: "Maid", strip: "bg-svc-maid" },
   wash: { label: "Clean Auto", strip: "bg-svc-wash" },
+  solar: { label: "Clean Solar", strip: "bg-svc-solar" },
   store: { label: "Store", strip: "bg-svc-store" },
   food: { label: "Food", strip: "bg-svc-food" },
   parcel: { label: "Parcel", strip: "bg-svc-parcel" },
@@ -214,7 +215,7 @@ export function AssignPopover({
   );
 }
 
-export function CompactBookingCard({ b, col, now, onOpen, svc }: { b: PipelineBooking; col: PipelineStatus; now: number; onOpen: () => void; svc?: "maid" | "wash" }) {
+export function CompactBookingCard({ b, col, now, onOpen, svc }: { b: PipelineBooking; col: PipelineStatus; now: number; onOpen: () => void; svc?: "maid" | "wash" | "solar" }) {
   const wait = mins(b.broadcastStartedAt ?? b.createdAt, now);
   const limit = useWaitLimit(svc ?? "maid");
   const fetchExperts = useServerFn(listActiveExperts);

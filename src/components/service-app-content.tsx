@@ -145,7 +145,7 @@ export function ServiceAppContent({ service }: { service: ServiceKey }) {
                   {c.image_url && <button className="text-xs text-muted-foreground underline" onClick={() => setCard(i, { image_url: null })}>Remove</button>}
                   <Input className="w-40" value={c.title} maxLength={40} placeholder="Title" onChange={(e) => setCard(i, { title: e.target.value })} />
                   <Input className="w-40" value={c.title_mr} maxLength={40} placeholder="शीर्षक (मराठी)" onChange={(e) => setCard(i, { title_mr: e.target.value })} />
-                  {service === "wash" && (
+                  {(service === "wash" || service === "solar") && (
                     <select className="h-9 rounded-md border border-border bg-background px-2 text-sm" value={c.price_option_id ?? ""} onChange={(e) => setCard(i, { price_option_id: e.target.value || null })}>
                       <option value="">No price option</option>
                       {live.map((o) => <option key={o.price_option_id} value={o.price_option_id}>{o.label}</option>)}
@@ -194,7 +194,7 @@ export function ServiceAppContent({ service }: { service: ServiceKey }) {
           </Box>
           </>}
 
-          {service !== "wash" && <Box title="Top banner" hint="1080×600" help="Images by time of day, text by state, and an optional campaign.">
+          {service !== "wash" && service !== "solar" && <Box title="Top banner" hint="1080×600" help="Images by time of day, text by state, and an optional campaign.">
             <div className="mb-1 text-xs font-semibold">Banner images by time</div>
             <div className="overflow-x-auto">
             <div className="min-w-[640px]">
@@ -407,7 +407,7 @@ function Preview({ m, live, lang, setLang, service }: { m: ServiceContent; live:
             <div className="pt-1 font-bold text-foreground">{t(m.details.excluded_title, m.details.excluded_title_mr)}</div>
             {card.not_included.slice(0, 3).map((l, i) => <div key={i} className="text-muted-foreground">✕ {t(l.en, l.mr)}</div>)}
             {t(m.details.note, m.details.note_mr).trim() && <div className="mt-1 rounded bg-muted px-2 py-1 text-foreground">{NOTE_ICONS[m.details.note_icon] ?? ""} {t(m.details.note, m.details.note_mr)}</div>}
-            <div className="text-[8px] text-muted-foreground">{service === "wash" ? "Wash" : "Maid"} details sheet</div>
+            <div className="text-[8px] text-muted-foreground">{service === "solar" ? "Solar" : service === "wash" ? "Wash" : "Maid"} details sheet</div>
           </div>
         )}
       </div>

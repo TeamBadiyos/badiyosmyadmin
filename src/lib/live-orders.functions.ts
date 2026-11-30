@@ -163,7 +163,7 @@ export const listActiveExperts = createServerFn({ method: "POST" })
         _category_id: (bk?.service_category_id as string | null) ?? null,
         _label: (bk?.service_label as string | null) ?? null,
       } as never);
-      const slugs = grp === "wash" ? ["car-bike-wash"] : ["home-cleaning", "festival-special-cleaning"];
+      const slugs = grp === "solar" ? ["solar-cleaning", "solar-cleaning-i81b"] : grp === "wash" ? ["car-bike-wash"] : ["home-cleaning", "festival-special-cleaning"];
       const { data: cats } = await db.from("service_categories").select("id").in("slug", slugs);
       const catIds = new Set<string>((cats ?? []).map((c) => c.id as string));
       if (bk?.service_category_id) catIds.add(bk.service_category_id as string);
@@ -390,7 +390,7 @@ export type PipelineBooking = {
   /** Paid customer tips on this booking (100% goes to the expert). */
   tipAmount?: number;
   /** Which Clean board the booking belongs to (car-bike-wash category = wash). */
-  serviceGroup?: "maid" | "wash";
+  serviceGroup?: "maid" | "wash" | "solar";
 };
 
 /** Timing rules Live Ops needs to decide when a card is late. */
@@ -534,9 +534,10 @@ export const listPipelineBookings = createServerFn({ method: "GET" })
     const bookingIds = rows.map((r) => r.id as string);
     const catIds = Array.from(new Set(rows.map((r) => (r as Record<string, unknown>)["service_category_id"] as string | null).filter((x): x is string => !!x)));
     const washCats = new Set<string>();
+    const solarCats = new Set<string>();
     if (catIds.length) {
       const { data: cs } = await db.from("service_categories").select("id, slug").in("id", catIds);
-      for (const c of (cs ?? []) as Array<{ id: string; slug: string | null }>) if (c.slug === "car-bike-wash") washCats.add(c.id);
+      for (const c of (cs ?? []) as Array<{ id: string; slug: string | null }>) { if (c.slug === "car-bike-wash") washCats.add(c.id); if (c.slug?.startsWith("solar-cleaning")) solarCats.add(c.id); }
     }
     const [usersRes, expertsRes, priceOptionsRes, extRes, adjRes] = await Promise.all([
       userIds.length
@@ -668,7 +669,7 @@ export const listPipelineBookings = createServerFn({ method: "GET" })
       serviceEndAt: ((r as Record<string, unknown>)["service_end_at"] as string | null) ?? null,
       extMinutes: extMap.get(r.id as string) ?? 0,
       tipAmount: tipMap.get(r.id as string) ?? 0,
-      serviceGroup: washCats.has(((r as Record<string, unknown>)["service_category_id"] as string) ?? "") ? "wash" : "maid",
+      serviceGroup: solarCats.has(((r as Record<string, unknown>)["service_category_id"] as string) ?? "") ? "solar" : washCats.has(((r as Record<string, unknown>)["service_category_id"] as string) ?? "") ? "wash" : "maid",
     }));
   });
 

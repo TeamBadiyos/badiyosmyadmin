@@ -1,3 +1,4 @@
+import { categoryServiceGroup } from "@/lib/solar";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -30,7 +31,7 @@ const CITY_KEYS = new Set(["slot_capacity_enabled", "slot_capacity_mode", "defau
 /** City-wise keys come only from the city's own row; other keys from shared ops_settings. */
 async function readOps(sb: any, keys: string[], cityId?: string | null): Promise<Record<string, string>> {
   const c: Record<string, string> = {};
-  const shared = keys.filter((k) => !CITY_KEYS.has(k));
+  const shared = keys.filter((k) => !CITY_KEYS.has(k) && !k.startsWith("solar_"));
   const base = shared.length ? await sb.from("ops_settings").select("key, value").in("key", shared) : { data: [] };
   for (const r of (base.data ?? []) as Array<{ key: string; value: string }>) c[r.key] = String(r.value);
   if (cityId && cityId !== "all") {
@@ -180,9 +181,9 @@ export const saveBookingTimingSettings = createServerFn({ method: "POST" })
 
 export const listSlotOverrides = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { date: string; group?: "clean" | "wash"; cityId?: string | null }) => {
+  .inputValidator((i: { date: string; group?: "clean" | "wash" | "solar"; cityId?: string | null }) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(i?.date ?? "")) throw new Error("Invalid date");
-    return { date: i.date, group: i.group === "wash" ? "wash" : "clean", cityId: i.cityId ?? null } as const;
+    return { date: i.date, group: i.group === "solar" ? "solar" : i.group === "wash" ? "wash" : "clean", cityId: i.cityId ?? null } as const;
   })
   .handler(async ({ data, context }) => {
     const role = await staffRole(context as Ctx);
@@ -194,14 +195,16 @@ export const listSlotOverrides = createServerFn({ method: "GET" })
     ]);
     if (ov.error) throw new Error(ov.error.message);
     const c = cfg;
+    const solarWindow = data.group === "solar" ? await sb.rpc("slot_window", { _g: "solar", _cid: data.cityId, _date: data.date }) : null;
+    const win = solarWindow?.data?.[0];
     const buffer = Number(c["booking_buffer_minutes"] ?? 5);
     const counts: Record<number, number> = {};
     for (const b of (bk.data ?? []) as unknown as Array<{ scheduled_time_slot: string | null; status: string; service_duration_minutes: number | null; service_categories: { slug: string } | null }>) {
       if (["cancelled", "refunded", "rejected"].includes(b.status)) continue;
-      if ((b.service_categories?.slug === "car-bike-wash") !== (data.group === "wash")) continue;
+      if (categoryServiceGroup(b.service_categories?.slug) !== data.group) continue;
       const m = /(\d{1,2})(?::(\d{2}))?\s*([AaPp][Mm])/.exec(b.scheduled_time_slot ?? "");
       if (!m) continue;
-      let h = Number(m[1]); const ap = m[3]!.toUpperCase();
+      let h = Number(m[1]); const ap = m[3]?.toUpperCase();
       if (ap === "PM" && h < 12) h += 12; if (ap === "AM" && h === 12) h = 0;
       const start = h * 60 + Math.floor(Number(m[2] ?? 0) / 30) * 30;
       // A booking occupies the maid/washer for its whole duration + buffer, so
@@ -213,9 +216,9 @@ export const listSlotOverrides = createServerFn({ method: "GET" })
     }
     return {
       canEdit: role === "super_admin" || role === "ops_manager",
-      first: Number(c["slot_first_start_hour"] ?? 10),
-      last: Number(c["slot_last_start_hour"] ?? 18),
-      step: Number(c["slot_step_minutes"] ?? 30) === 60 ? 60 : 30,
+      first: win ? Number(win.first_min) / 60 : Number(c["slot_first_start_hour"] ?? 10),
+      last: win ? Number(win.last_min) / 60 : Number(c["slot_last_start_hour"] ?? 18),
+      step: data.group === "solar" ? 60 : Number(c["slot_step_minutes"] ?? 30) === 60 ? 60 : 30,
       instantOn: (c["instant_booking_enabled"] ?? "1") !== "0",
       washInstantOn: (c["wash_instant_booking_enabled"] ?? "1") !== "0",
       full: ((ov.data ?? []) as Array<{ start_hour: number; start_minute: number | null; reason: string | null }>).map((f) => ({ ...f, key: f.start_hour * 60 + (f.start_minute ?? 0) })),
@@ -225,14 +228,14 @@ export const listSlotOverrides = createServerFn({ method: "GET" })
 
 export const setSlotFull = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { date: string; hour: number; minute?: number; full: boolean; reason?: string; group?: "clean" | "wash"; cityId?: string | null }) => {
+  .inputValidator((i: { date: string; hour: number; minute?: number; full: boolean; reason?: string; group?: "clean" | "wash" | "solar"; cityId?: string | null }) => {
     if (!i.cityId || i.cityId === "all") throw new Error("Pick a city to edit");
     return i;
   })
   .handler(async ({ data, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await ((context as Ctx).supabase.rpc as any)("staff_set_slot_full", {
-      _date: data.date, _start_hour: data.hour, _full: data.full, _reason: data.reason ?? null, _service_key: data.group === "wash" ? "wash" : "clean", _start_minute: data.minute === 30 ? 30 : 0, _city_id: data.cityId,
+      _date: data.date, _start_hour: data.hour, _full: data.full, _reason: data.reason ?? null, _service_key: data.group === "solar" ? "solar" : data.group === "wash" ? "wash" : "clean", _start_minute: data.minute === 30 ? 30 : 0, _city_id: data.cityId,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -240,14 +243,14 @@ export const setSlotFull = createServerFn({ method: "POST" })
 
 export const setInstantBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { on: boolean; group?: "clean" | "wash"; cityId?: string | null }) => i)
+  .inputValidator((i: { on: boolean; group?: "clean" | "wash" | "solar"; cityId?: string | null }) => i)
   .handler(async ({ data, context }) => {
     await writeOps((context as Ctx).supabase, data.group === "wash" ? "wash_instant_booking_enabled" : "instant_booking_enabled", data.on ? "1" : "0", data.cityId);
     return { ok: true };
   });
 
-export type CapGroup = "clean" | "wash";
-const grp = (g?: string): CapGroup => (g === "wash" ? "wash" : "clean");
+export type CapGroup = "clean" | "wash" | "solar";
+const grp = (g?: string): CapGroup => (g === "solar" ? "solar" : g === "wash" ? "wash" : "clean");
 
 export const getSlotCapacity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -259,9 +262,9 @@ export const getSlotCapacity = createServerFn({ method: "GET" })
     const sb = (context as Ctx).supabase;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anySb = sb as any;
-    const defKey = data.group === "wash" ? "wash_default_slot_capacity" : "default_slot_capacity";
+    const defKey = data.group === "solar" ? "solar_default_slot_capacity" : data.group === "wash" ? "wash_default_slot_capacity" : "default_slot_capacity";
     const [cfg, sum] = await Promise.all([
-      readOps(sb, ["slot_capacity_enabled", "slot_capacity_mode", defKey, `${data.group}_band_morning_end`, `${data.group}_band_day_end`], data.cityId),
+      readOps(sb, [data.group === "solar" ? "solar_slot_capacity_enabled" : "slot_capacity_enabled", "slot_capacity_mode", defKey, `${data.group}_band_morning_end`, `${data.group}_band_day_end`], data.cityId),
       anySb.rpc("staff_slot_band_summary", { _service_key: data.group, _date: data.date, _city_id: data.cityId && data.cityId !== "all" ? data.cityId : null }),
     ]);
     if (sum.error) throw new Error(sum.error.message);
@@ -269,7 +272,7 @@ export const getSlotCapacity = createServerFn({ method: "GET" })
     for (const [k, v] of Object.entries(cfg)) c[k] = String(v).replace(/"/g, "");
     const s = sum.data as { bands: Band[]; default_cap: number; morning_end: number; day_end: number };
     return {
-      enabled: c["slot_capacity_enabled"] === "1",
+      enabled: c[data.group === "solar" ? "solar_slot_capacity_enabled" : "slot_capacity_enabled"] === "1",
       mode: (c["slot_capacity_mode"] === "live" ? "live" : "manual") as "live" | "manual",
       defaultCap: Number(c[defKey] ?? 5),
       morningEnd: Number(c[`${data.group}_band_morning_end`] ?? s.morning_end),
@@ -296,6 +299,7 @@ export const setBandCapacity = createServerFn({ method: "POST" })
   });
 
 export type CapKey = "slot_capacity_enabled" | "default_slot_capacity" | "wash_default_slot_capacity" | "slot_capacity_mode"
+  | "solar_slot_capacity_enabled" | "solar_default_slot_capacity" | "solar_band_morning_end" | "solar_band_day_end"
   | "clean_band_morning_end" | "clean_band_day_end" | "wash_band_morning_end" | "wash_band_day_end";
 
 export const setCapacitySetting = createServerFn({ method: "POST" })
@@ -308,7 +312,10 @@ export const setCapacitySetting = createServerFn({ method: "POST" })
     return i;
   })
   .handler(async ({ data, context }) => {
-    await writeOps((context as Ctx).supabase, data.key, data.value, data.cityId);
+    if (data.key.startsWith("solar_")) {
+      const { error } = await context.supabase.rpc("staff_solar_settings", { _city_id: data.cityId ?? "", _patch: { settings: { [data.key]: data.value } } });
+      if (error) throw new Error(error.message);
+    } else await writeOps((context as Ctx).supabase, data.key, data.value, data.cityId);
     return { ok: true };
   });
 
@@ -321,7 +328,7 @@ export const getAutoCancelMinutes = createServerFn({ method: "GET" })
     const cid = data.cityId && data.cityId !== "all" ? data.cityId : null;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const rpc = (context as Ctx).supabase.rpc as any;
-    const key = `${data.group === "wash" ? "wash" : "clean"}_auto_cancel_minutes`;
+    const key = `${data.group === "solar" ? "solar" : data.group === "wash" ? "wash" : "clean"}_auto_cancel_minutes`;
     let minutes: number | null = null;
     if (cid) {
       const c = await readOps((context as Ctx).supabase, [key], cid);
@@ -344,7 +351,7 @@ export const setAutoCancelMinutes = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await staffRole(context as Ctx);
-    const key = `${data.group === "wash" ? "wash" : "clean"}_auto_cancel_minutes`;
+    const key = `${data.group === "solar" ? "solar" : data.group === "wash" ? "wash" : "clean"}_auto_cancel_minutes`;
     await writeOps((context as Ctx).supabase, key, String(data.minutes), data.cityId);
     return { ok: true };
   });

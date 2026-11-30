@@ -18,8 +18,8 @@ import { listSegments, setSegmentActive, setServiceVisible, type Segment } from 
 
 type ServicesTab = "controls" | "capacity" | "suggestions" | "training";
 
-const SERVICE_ORDER = ["clean", "wash", "store", "food", "courier"] as const;
-const SERVICE_NAME: Record<string, string> = { clean: "Clean Home", wash: "Clean Auto", store: "Store", food: "Food", courier: "Parcel" };
+const SERVICE_ORDER = ["clean", "wash", "solar", "store", "food", "courier"] as const;
+const SERVICE_NAME: Record<string, string> = { clean: "Clean Home", wash: "Clean Auto", solar: "Clean Solar", store: "Store", food: "Food", courier: "Parcel" };
 const SEGMENT_SLUG_BY_SERVICE: Partial<Record<(typeof SERVICE_ORDER)[number], string>> = {
   clean: "clean",
   store: "store",

@@ -69,7 +69,7 @@ export function BookingsPage({
   initialFilters,
   cleanKind = null,
 }: {
-  cleanKind?: "maid" | "wash" | null;
+  cleanKind?: "maid" | "wash" | "solar" | null;
   role: StaffRole | null;
   onSelect?: (bookingId: string) => void;
   initialFilters?: BookingsInitialFilters;

@@ -42,10 +42,11 @@ import { BusinessTripCards } from "@/components/unassigned-trips-page";
 import { listUnassignedBusinessTrips } from "@/lib/bulk-courier.functions";
 import { listCommercePipeline, type CommerceOrder, type CommerceStatus } from "@/lib/commerce.functions";
 
-export type BoardService = "maid" | "wash" | "store" | "food" | "parcel";
+export type BoardService = "maid" | "wash" | "solar" | "store" | "food" | "parcel";
 export const SERVICE_META: Record<BoardService, { label: string; strip: string; dot: string }> = {
   maid: { label: "Maid", strip: "bg-svc-maid", dot: "bg-svc-maid" },
   wash: { label: "Clean Auto", strip: "bg-svc-wash", dot: "bg-svc-wash" },
+  solar: { label: "Clean Solar", strip: "bg-svc-solar", dot: "bg-svc-solar" },
   store: { label: "Store", strip: "bg-svc-store", dot: "bg-svc-store" },
   food: { label: "Food", strip: "bg-svc-food", dot: "bg-svc-food" },
   parcel: { label: "Parcel", strip: "bg-svc-parcel", dot: "bg-svc-parcel" },
@@ -348,14 +349,14 @@ export function PipelineKanban({
     for (const x of commerceAll) map.get(commerceColumn(x.o.status))?.push(x);
     return map;
   }, [commerceAll]);
-  const svcOfBooking = (b: PipelineBooking): BoardService => (b.serviceGroup === "wash" ? "wash" : "maid");
+  const svcOfBooking = (b: PipelineBooking): BoardService => (b.serviceGroup ?? "maid");
   const svcCounts = useMemo(() => {
-    const c: Record<BoardService | "all", number> = { all: 0, maid: 0, wash: 0, store: 0, food: 0, parcel: 0 };
-    for (const b of data ?? []) c[b.serviceGroup === "wash" ? "wash" : "maid"]++;
+    const c: Record<BoardService | "all", number> = { all: 0, maid: 0, wash: 0, solar: 0, store: 0, food: 0, parcel: 0 };
+    for (const b of data ?? []) c[b.serviceGroup ?? "maid"]++;
     const parcels = (courierData ?? []).filter((o) => courierColumn(o.status, o.created_at)).length;
     c.parcel = training ? 0 : parcels;
     for (const x of commerceAll) c[x.svc]++;
-    c.all = c.maid + c.wash + c.store + c.food + c.parcel;
+    c.all = c.maid + c.wash + c.solar + c.store + c.food + c.parcel;
     return c;
   }, [data, courierData, commerceAll, training]);
   const commerceAlertIds = commerceAll.filter((x) => x.o.status === "pending" || x.o.alerts.length > 0).map((x) => x.o.id);
@@ -457,7 +458,7 @@ export function PipelineKanban({
   const bizFn = useServerFn(listUnassignedBusinessTrips);
   const { data: bizTrips } = useQuery({ queryKey: ["bulk", "unassigned-trips"], queryFn: () => bizFn(), refetchInterval: 20_000, enabled: !!unified });
   const parcelLimit = useWaitLimit("parcel");
-  const lim = { maid: useWaitLimit("maid"), wash: useWaitLimit("wash"), store: useWaitLimit("store"), food: useWaitLimit("food"), parcel: parcelLimit } as Record<string, number>;
+  const lim = { maid: useWaitLimit("maid"), wash: useWaitLimit("wash"), solar: useWaitLimit("solar"), store: useWaitLimit("store"), food: useWaitLimit("food"), parcel: parcelLimit } as Record<string, number>;
 
   // Horizontal scroll controls shown at the top of the board.
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -508,7 +509,7 @@ export function PipelineKanban({
     return (
       <section className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          {(["all", "maid", "wash", "store", "food", "parcel"] as const).map((k) => (
+          {(["all", "maid", "wash", "solar", "store", "food", "parcel"] as const).map((k) => (
             <button key={k} type="button" onClick={() => setSvcFilter(k)}
               className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[12px] font-bold ${svcFilter === k ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border text-foreground"}`}>
               {k !== "all" && <span className={`h-2 w-2 rounded-full ${SERVICE_META[k].dot}`} />}
@@ -554,7 +555,7 @@ export function PipelineKanban({
                     for (const b of items) {
                       const sv = svcOfBooking(b);
                       const w = m(b.broadcastStartedAt ?? b.createdAt);
-                      const urgent = isNew && (w >= (lim[sv === "wash" ? "wash" : "maid"] ?? 1e9) || !!b.dispatchExhaustedAt) ? 1 : 0;
+                      const urgent = isNew && (w >= (lim[sv] ?? 1e9) || !!b.dispatchExhaustedAt) ? 1 : 0;
                       const endMs = b.serviceEndAt ? Date.parse(b.serviceEndAt)
                         : b.startedAt && b.serviceDurationMinutes ? Date.parse(b.startedAt) + b.serviceDurationMinutes * 60_000 : NaN;
                       const t = col.key === "confirmed" ? (slotStartMs(b) ?? Number.MAX_SAFE_INTEGER)
@@ -562,7 +563,7 @@ export function PipelineKanban({
                         : Date.parse(b.broadcastStartedAt ?? b.createdAt);
                       rows.push({ key: b.id, urgent, t, node: (
                         <Strip key={b.id} svc={sv}>
-                          <CompactBookingCard b={b} svc={sv === "wash" ? "wash" : "maid"} col={col.key} now={boardNow} onOpen={() => setOpenId(b.id)} />
+                          <CompactBookingCard b={b} svc={sv === "solar" ? "solar" : sv === "wash" ? "wash" : "maid"} col={col.key} now={boardNow} onOpen={() => setOpenId(b.id)} />
                         </Strip>) });
                     }
                     for (const { o, svc } of comm) {

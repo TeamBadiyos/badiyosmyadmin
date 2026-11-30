@@ -1,3 +1,4 @@
+import { SolarPricingPage, SolarSettingsPage } from "@/components/solar-settings";
 import { ProfileMenu } from "@/components/profile-menu";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TabStrip, SECTION_TABS_SLOT_ID } from "@/components/section-chrome";
@@ -116,6 +117,7 @@ import {
   PanelLeftOpen,
   UtensilsCrossed,
   Percent,
+  Sun,
 } from "lucide-react";
 import { SuggestionsPage } from "@/components/suggestions-page";
 import { RewardsHub } from "@/components/rewards-hub";
@@ -157,6 +159,12 @@ const NAV_ITEMS = [
   { key: "wash-team", label: "Team", icon: UserCog },
   { key: "wash-app-content", label: "App content", icon: LayoutTemplate },
   { key: "wash-settings", label: "Settings", icon: Settings },
+  { key: "solar-bookings", label: "Bookings", icon: CalendarCheck },
+  { key: "solar-catalogue", label: "Services", icon: BookOpen },
+  { key: "solar-slots", label: "Slots", icon: ListChecks },
+  { key: "solar-team", label: "Team", icon: UserCog },
+  { key: "solar-app-content", label: "App content", icon: LayoutTemplate },
+  { key: "solar-settings", label: "Settings", icon: Settings },
   { key: "courier-riders", label: "Riders", icon: Users },
   { key: "zones", label: "Zones", icon: Map },
   { key: "experts", label: "Experts", icon: UserCog },
@@ -246,6 +254,12 @@ const NAV_GROUPS = [
     keys: ["wash-bookings", "wash-catalogue", "wash-slots", "wash-team", "wash-app-content", "wash-settings"],
   },
   {
+    id: "solar",
+    label: "Clean Solar",
+    icon: Sun,
+    keys: ["solar-bookings", "solar-catalogue", "solar-slots", "solar-team", "solar-app-content", "solar-settings"],
+  },
+  {
     id: "store",
     label: "Store",
     icon: Store,
@@ -317,13 +331,13 @@ const SUPER_ONLY_KEYS: ReadonlyArray<string> = [
   "fin-overview", "fin-expenses", "fin-cust-invoices", "fin-wallet", "fin-refunds", "fin-tax", "fin-settlements", "fin-instant", "fin-invoices",
   "settlements", "wallets", "merchant-billing", "reports",
   "rewards", "referrals", "lucky-draw", "campaigns",
-  "catalogue", "maid-catalogue", "wash-catalogue", "courier-rates",
+  "catalogue", "maid-catalogue", "wash-catalogue", "solar-catalogue", "courier-rates",
 ];
 
 const ROLE_ALLOWED: Record<StaffRole, ReadonlyArray<NavKey>> = {
   super_admin: NAV_ITEMS.map((n) => n.key).filter((k) => !k.startsWith("ap-")),
   ops_manager: NAV_ITEMS.map((n) => n.key).filter((k) => !SUPER_ONLY_KEYS.includes(k) && !k.startsWith("ap-")),
-  area_partner: ["dashboard", "maid-bookings", "wash-bookings", "clean-experts", "wash-team", "waitlist", "ap-applications", "ap-earnings"],
+  area_partner: ["dashboard", "maid-bookings", "wash-bookings", "solar-bookings", "clean-experts", "wash-team", "solar-team", "waitlist", "ap-applications", "ap-earnings"],
 };
 
 function Shell() {
@@ -774,7 +788,7 @@ function Shell() {
         ) : active === "services" ? (
           <RequireCity><ServicesPage
             onEditHours={(k) =>
-              setActive(k === "clean" ? "maid-settings" : k === "wash" ? "wash-settings" : k === "courier" ? "courier-settings" : k === "food" ? "food-orders" : "store-orders")
+              setActive(k === "clean" ? "maid-settings" : k === "wash" ? "wash-settings" : k === "solar" ? "solar-settings" : k === "courier" ? "courier-settings" : k === "food" ? "food-orders" : "store-orders")
             }
           /></RequireCity>
         ) : active === "event-offers" ? (
@@ -793,13 +807,21 @@ function Shell() {
           <CourierPage section="riders" />
         ) : active === "live-board" ? (
           <StoreFoodLiveBoard />
-        ) : active === "maid-bookings" || active === "wash-bookings" ? (
+        ) : active === "maid-bookings" || active === "wash-bookings" || active === "solar-bookings" ? (
           <BookingsPage
             key={`${active}-${navNonce}`}
             role={role}
-            cleanKind={active === "wash-bookings" ? "wash" : "maid"}
+            cleanKind={active === "solar-bookings" ? "solar" : active === "wash-bookings" ? "wash" : "maid"}
             onSelect={(id) => setSelectedBookingId(id)}
           />
+        ) : active === "solar-catalogue" ? (
+          <RequireCity><SolarPricingPage /></RequireCity>
+        ) : active === "solar-slots" ? (
+          <RequireCity><div className="space-y-6"><CleanCapacitySettings group="solar" /><SlotAvailabilityTab group="solar" /></div></RequireCity>
+        ) : active === "solar-team" ? (
+          <ExpertsPage key={`solar-${navNonce}`} role={role} skill="solar" />
+        ) : active === "solar-settings" ? (
+          <RequireCity><SolarSettingsPage /></RequireCity>
         ) : active === "maid-catalogue" || active === "wash-catalogue" ? (
           <div className="space-y-8">
             <ServiceCataloguePage kind={active === "wash-catalogue" ? "wash" : "maid"} />
@@ -818,8 +840,8 @@ function Shell() {
             <section><h2 className="mb-3 text-[16px] font-bold text-foreground">Skill approvals</h2><SkillApprovalsPage role={role} /></section>
             <section><h2 className="mb-3 text-[16px] font-bold text-foreground">Training address</h2><TrainingAddressTab /></section>
           </div>
-        ) : active === "maid-app-content" || active === "wash-app-content" || active === "courier-app-content" ? (
-          <RequireCity><ServiceAppContent key={active} service={active === "wash-app-content" ? "wash" : active === "courier-app-content" ? "courier" : "clean"} /></RequireCity>
+        ) : active === "maid-app-content" || active === "solar-app-content" || active === "wash-app-content" || active === "courier-app-content" ? (
+          <RequireCity><ServiceAppContent key={active} service={active === "solar-app-content" ? "solar" : active === "wash-app-content" ? "wash" : active === "courier-app-content" ? "courier" : "clean"} /></RequireCity>
         ) : active === "maid-settings" || active === "wash-settings" ? (
           <RequireCity><CleanSettingsPage key={active} group={active === "wash-settings" ? "wash" : "clean"} /></RequireCity>
         ) : active === "courier-settings" ? (
