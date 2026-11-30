@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
-- [x] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of gross revenue entirely to the expert, with no Area Partner share; snapshot protects historical earnings.
+- [x] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of net price excluding GST entirely to the expert, with no Area Partner share; snapshot protects historical earnings.
+- [ ] Confirm Solar GST-exclusive prices and net payout base, add default-OFF Solar to every commission plan, preserve Coming Soon and other services.
 - [x] Verify Solar rules and Home/Auto regressions: 21 unit tests, rolled-back booking/offer/payout/skill checks, live public quotes and blocked anonymous settings access passed. No lasting test bookings or money entries.
 - [ ] Update separate Customer/Expert App screens and online checkout for Solar, then verify signed-in CC/phone flows; blocked by app source access and unavailable external Supabase browser session. Handoff: docs/clean-solar-app-contract.md. Solar starts Coming Soon.
 - [x] Add audited courier emergency overrides with mandatory reasons, normal payout/billing paths, stop badges and order filtering; keep Area Partners Clean-only. Four rule tests and rolled-back SQL checks passed.

@@ -9,9 +9,9 @@ export function solarPrice(kw: number, small = 149, medium = 249, extra = 59) {
   if (!Number.isFinite(kw) || kw <= 0 || kw > 1000) throw new Error("Invalid system size");
   return Math.round((kw <= 3 ? small : kw <= 5 ? medium : medium + (kw - 5) * extra) * 100) / 100;
 }
-export function solarExpertPay(gross: number, percent = 70) {
+export function solarExpertPay(netPrice: number, percent = 70) {
   if (!Number.isFinite(percent) || percent <= 0 || percent > 100) throw new Error("Payout must be greater than 0 and at most 100%");
-  return Math.round(gross * percent) / 100;
+  return Math.round(netPrice * percent) / 100;
 }
 export function solarSlotAllowed(slotType: string, minute: number, first = 540, last = 1140) {
   return slotType === "scheduled" && minute % 60 === 0 && minute >= first && minute <= last;
