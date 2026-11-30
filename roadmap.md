@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Repair expert_matches_group permission failure without exposing protected skill data; verify Dashboard/Live Ops reads, dispatch and app contracts under restricted database roles.
+- [x] Repair expert_matches_group permission failure without exposing protected skill data: reproduced authenticated booking-read denial, replaced only the Solar RLS helper call with equivalent caller-owned approved skills, preserved every function ACL; restricted-role Dashboard/Live Ops reads, availability, dispatch eligibility and Expert/Customer read contracts passed. Signed-in screens remain unverified because external Supabase sessions and separate app access are unavailable.
 - [x] Add independent Clean Solar GST at 18%, Active, with existing audited Edit controls; rolled-back checkout isolation/disabled-tax tests passed and other taxes preserved. Signed-in Tax Settings checks unavailable for user-managed Supabase.
 - [x] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
 - [x] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of net price excluding GST entirely to the expert, with no Area Partner share; snapshot protects historical earnings.
