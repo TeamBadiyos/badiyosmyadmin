@@ -13,6 +13,7 @@ const TAX_LABELS: Record<string, string> = {
   platform_fee_gst: "Platform fee GST",
   maid_gst: "Clean Home GST",
   wash_gst: "Clean Auto GST",
+  solar_gst: "Clean Solar GST",
   store_tcs: "Store TCS",
   tds_194o: "TDS 194-O",
   tds_194o_threshold: "TDS threshold (₹)",
