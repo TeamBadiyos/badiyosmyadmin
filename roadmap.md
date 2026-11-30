@@ -1,7 +1,8 @@
 # Roadmap
-- [ ] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
-- [ ] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of gross revenue entirely to the expert, with no Area Partner share.
-- [ ] Verify Solar rules and shared-service regressions; external Customer/Expert App screens require separate source access.
+- [x] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
+- [x] Apply confirmed Solar formula (5-kW base + ₹59 per extra kW) and editable 70% of gross revenue entirely to the expert, with no Area Partner share; snapshot protects historical earnings.
+- [x] Verify Solar rules and Home/Auto regressions: 21 unit tests, rolled-back booking/offer/payout/skill checks, live public quotes and blocked anonymous settings access passed. No lasting test bookings or money entries.
+- [ ] Update separate Customer/Expert App screens and online checkout for Solar, then verify signed-in CC/phone flows; blocked by app source access and unavailable external Supabase browser session. Handoff: docs/clean-solar-app-contract.md. Solar starts Coming Soon.
 - [x] Add audited courier emergency overrides with mandatory reasons, normal payout/billing paths, stop badges and order filtering; keep Area Partners Clean-only. Four rule tests and rolled-back SQL checks passed.
 - [x] Complete the single matching Sushant delivery 893B649C: Completed, drop completed, ₹21 normal payout exactly once, ₹31.50 bill unchanged, override audited.
 - [ ] Verify all override controls signed in and customer Delivered screen on phone; blocked by external Supabase without browser session and separate Customer App access.
