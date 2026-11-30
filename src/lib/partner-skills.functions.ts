@@ -99,7 +99,7 @@ export const listExpertSkills = createServerFn({ method: "POST" })
           : Promise.resolve({ data: [] as { id: string; name: string }[] }),
       ]);
       const catMap = new Map(
-        ((cats ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]),
+        ((cats ?? []) as { id: string; name: string }[]).map((c) => [c.id, /^solar cleaning/i.test(c.name) ? "Solar" : c.name]),
       );
       const staffMap = new Map(
         (((staffRes as { data: { id: string; name: string }[] | null }).data ?? [])).map((s) => [
@@ -128,7 +128,7 @@ export const listActiveServiceCategories = createServerFn({ method: "POST" })
       const [catsRes, vehiclesRes] = await Promise.all([
         db
           .from("service_categories")
-          .select("id, name, is_active")
+          .select("id, name, is_active, slug")
           .order("rank", { ascending: true }),
         db
           .from("courier_vehicle_types")
@@ -146,9 +146,10 @@ export const listActiveServiceCategories = createServerFn({ method: "POST" })
 
       return (catsRes.data ?? [])
         .filter((c) => c.is_active === true || requiredSkillIds.has(c.id))
+        .filter((c) => !c.slug?.startsWith("solar-cleaning") || c.slug === "solar-cleaning")
         .map((c) => ({
           id: c.id as string,
-          name: c.name as string,
+          name: c.slug === "solar-cleaning" ? "Solar" : c.name as string,
           isActive: c.is_active === true,
         }));
     },

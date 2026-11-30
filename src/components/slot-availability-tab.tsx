@@ -181,7 +181,7 @@ function SlotGrid({ group, date, bands, autoOn }: { group: CapGroup; date: strin
         {slots.map((m) => {
           const band = bands.find((b) => m >= b.start_min && m < b.end_min);
           const isManual = manual.has(m);
-          const n = (d?.counts[m] ?? 0) + (step === 60 ? d?.counts[m + 30] ?? 0 : 0);
+          const n = group === "solar" ? Math.max(d?.counts[m] ?? 0, d?.counts[m + 30] ?? 0) : (d?.counts[m] ?? 0) + (step === 60 ? d?.counts[m + 30] ?? 0 : 0);
           // A slot is auto-full when the maids/washers busy in it reach the band capacity.
           const isAuto = !isManual && autoOn && !!band && n >= band.capacity;
           const full = isManual || isAuto;
