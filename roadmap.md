@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
+- [ ] Verify Solar rules and shared-service regressions; external Customer/Expert App screens require separate source access.
 - [x] Add audited courier emergency overrides with mandatory reasons, normal payout/billing paths, stop badges and order filtering; keep Area Partners Clean-only. Four rule tests and rolled-back SQL checks passed.
 - [x] Complete the single matching Sushant delivery 893B649C: Completed, drop completed, ₹21 normal payout exactly once, ₹31.50 bill unchanged, override audited.
 - [ ] Verify all override controls signed in and customer Delivered screen on phone; blocked by external Supabase without browser session and separate Customer App access.
