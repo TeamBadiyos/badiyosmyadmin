@@ -1,0 +1,1 @@
+SELECT cron.schedule('lucky-draw-coupon-delivery-confirm','0 * * * *','SELECT public.lucky_draw_coupon_sync(NULL);');
