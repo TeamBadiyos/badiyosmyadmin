@@ -20,7 +20,8 @@ import {
   getLuckyCampaignDetail,
   listLuckyCampaigns,
   publishLuckyWinners,
-  resetLuckyDraw,
+  clearDraftWinners,
+  generateLeaderboardWinners,
   runLuckyDraw,
   saveLuckyCampaign,
   saveLuckyPrize,
@@ -28,6 +29,7 @@ import {
   type LuckyPrize,
 } from "@/lib/lucky-draw.functions";
 import { LuckyMediaUpload } from "@/components/lucky-media-upload";
+import { LeaderboardTable, LuckyHistory, WinnersEditor } from "@/components/lucky-winners-panel";
 
 const toLocalInput = (iso?: string | null) => {
   if (!iso) return "";
@@ -145,7 +147,7 @@ export function LuckyDrawPage() {
           >
             {campaigns.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.title}{c.is_active ? " (Active)" : ""}
+                {c.title}{c.is_active ? (new Date(c.end_at).getTime() <= Date.now() ? " (Ended)" : " (Active)") : ""}
               </option>
             ))}
           </select>
@@ -263,10 +265,11 @@ function CampaignDetail({
   onDelete: () => void;
 }) {
   const qc = useQueryClient();
-  const [view, setView] = useState<"prizes" | "enrolments" | "draw">("prizes");
+  const [view, setView] = useState<"prizes" | "enrolments" | "draw" | "leaderboard" | "history">("prizes");
   const detailFn = useServerFn(getLuckyCampaignDetail);
   const runFn = useServerFn(runLuckyDraw);
-  const resetFn = useServerFn(resetLuckyDraw);
+  const clearFn = useServerFn(clearDraftWinners);
+  const genFn = useServerFn(generateLeaderboardWinners);
   const pubFn = useServerFn(publishLuckyWinners);
   const { data, isLoading } = useQuery({
     queryKey: ["lucky-detail", campaign.id],
@@ -276,6 +279,7 @@ function CampaignDetail({
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["lucky-detail", campaign.id] });
     qc.invalidateQueries({ queryKey: ["lucky-campaigns"] });
+    qc.invalidateQueries({ queryKey: ["lucky-history", campaign.id] });
   };
 
   const enrolled = data?.overview.enrolled ?? 0;
@@ -286,19 +290,30 @@ function CampaignDetail({
   const run = useMutation({
     mutationFn: () => runFn({ data: { id: campaign.id } }),
     onSuccess: (r) => {
-      toast.success(`Draw done: ${r.lucky_winners} lucky + ${r.leaderboard_winners} leaderboard winners`);
+      toast.success(`Draft saved: ${r.lucky_winners} lucky draw winners`);
       refresh();
     },
     onError: (e) => toast.error(errMsg(e)),
   });
-  const reset = useMutation({
-    mutationFn: (reason: string) => resetFn({ data: { id: campaign.id, reason } }),
+  const clear = useMutation({
+    mutationFn: (type: "lucky_draw" | "leaderboard") => clearFn({ data: { _campaign_id: campaign.id, _type: type } }),
     onSuccess: () => {
-      toast.success("Draw reset");
+      toast.success("Draft winners cleared");
       refresh();
     },
     onError: (e) => toast.error(errMsg(e)),
   });
+  const gen = useMutation({
+    mutationFn: () => genFn({ data: { _campaign_id: campaign.id } }),
+    onSuccess: (r) => {
+      const x = r as { winners: number; empty_slots: number };
+      toast.success(`Draft saved: ${x.winners} leaderboard winners${x.empty_slots ? ` · ${x.empty_slots} empty slots` : ""}`);
+      refresh();
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const everPublished = !!campaign.winners_published_at;
+  const hasWinners = (data?.overview.winners ?? []).length > 0;
   const publish = useMutation({
     mutationFn: (published: boolean) => pubFn({ data: { id: campaign.id, published } }),
     onSuccess: () => refresh(),
@@ -315,8 +330,9 @@ function CampaignDetail({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate text-base font-semibold">{campaign.title}</h3>
-              <Badge variant={campaign.is_active ? "default" : "outline"}>{campaign.is_active ? "Active" : "Inactive"}</Badge>
+              <Badge variant={campaign.is_active && !ended ? "default" : "outline"}>{ended ? "Ended" : campaign.is_active ? "Active" : "Inactive"}</Badge>
               {campaign.draw_executed_at && <Badge variant="secondary">Draw done</Badge>}
+              {hasWinners && <Badge variant={campaign.winners_published ? "default" : "outline"}>{campaign.winners_published ? "Winners published" : "Draft winners"}</Badge>}
             </div>
             <p className="text-xs text-muted-foreground">
               {fmt(campaign.start_at)} → {fmt(campaign.end_at)}
@@ -342,7 +358,7 @@ function CampaignDetail({
       </div>
 
       <div className="flex gap-2">
-        {(["prizes", "enrolments", "draw"] as const).map((k) => (
+        {(["prizes", "enrolments", "draw", "leaderboard", "history"] as const).map((k) => (
           <button
             key={k}
             onClick={() => setView(k)}
@@ -371,78 +387,52 @@ function CampaignDetail({
               <Button
                 disabled={!canRun || run.isPending}
                 onClick={() => {
-                  if (confirm("Run the lucky draw now? This can only be done once.")) run.mutate();
+                  if (confirm("Run the lucky draw now? Winners are saved as a draft.")) run.mutate();
                 }}
               >
                 <Dices className="mr-1 h-4 w-4" /> {run.isPending ? "Running…" : "Run Lucky Draw"}
               </Button>
-              {campaign.draw_executed_at && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const r = prompt("Reason for resetting the draw?");
-                    if (r) reset.mutate(r);
-                  }}
-                >
-                  Reset draw
+              {campaign.draw_executed_at && !everPublished && (
+                <Button variant="outline" disabled={clear.isPending} onClick={() => confirm("Clear all draft lucky draw winners?") && clear.mutate("lucky_draw")}>
+                  Clear draft winners
                 </Button>
               )}
               <div className="flex items-center gap-2">
-                <Switch
-                  checked={campaign.winners_published}
-                  disabled={!campaign.draw_executed_at}
-                  onCheckedChange={(v) => publish.mutate(v)}
-                />
+                <Switch checked={campaign.winners_published} disabled={!hasWinners || publish.isPending} onCheckedChange={(v) => publish.mutate(v)} />
                 <span className="text-sm">Publish winners</span>
               </div>
+              {campaign.winners_published && (
+                <Button size="sm" variant="outline" disabled={publish.isPending} onClick={() => publish.mutate(true)}>Publish latest edits</Button>
+              )}
               {!canRun && !campaign.draw_executed_at && (
                 <span className="text-xs text-muted-foreground">Enabled after end date or once target is reached.</span>
               )}
-              {campaign.draw_seed && (
-                <span className="text-xs text-muted-foreground">Seed: {campaign.draw_seed}</span>
-              )}
+              {campaign.draw_seed && <span className="text-xs text-muted-foreground">Seed: {campaign.draw_seed}</span>}
+              <span className="w-full text-xs text-muted-foreground">
+                Customer App shows only the last published list. Edits after publishing go live when you publish again.
+              </span>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Trophy className="h-4 w-4 text-primary" /> Winners
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              {(data?.overview.winners ?? []).length === 0 ? (
-                <p className="text-sm text-muted-foreground">No winners yet.</p>
-              ) : (
-                <table className="w-full text-sm">
-                  <thead className="text-left text-muted-foreground">
-                    <tr>
-                      <th className="py-1">Type</th>
-                      <th>Prize</th>
-                      <th>Winner</th>
-                      <th>Phone</th>
-                      <th>Entry No.</th>
-                      <th>Rank</th>
-                      <th>Entries</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data!.overview.winners.map((w) => (
-                      <tr key={w.id} className="border-t">
-                        <td className="py-1">{w.prize_type === "lucky_draw" ? "Lucky draw" : "Leaderboard"}</td>
-                        <td>{w.prize_name ?? "—"}{w.prize_value ? ` (₹${w.prize_value})` : ""}</td>
-                        <td>{w.full_name ?? "—"}</td>
-                        <td>{(formatPhone(w.phone) || "—")}</td>
-                        <td>{w.entry_no ?? "—"}</td>
-                        <td>{w.rank ?? "—"}</td>
-                        <td>{w.entries ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </CardContent>
-          </Card>
+          <WinnersEditor campaignId={campaign.id} type="lucky_draw" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} onChanged={refresh} />
         </div>}
+        {view === "leaderboard" && <div className="space-y-4">
+          <Card>
+            <CardContent className="flex flex-wrap items-center gap-3 pt-6">
+              <Button disabled={!!campaign.leaderboard_generated_at || gen.isPending} onClick={() => confirm("Generate leaderboard winners from current rank? Saved as a draft.") && gen.mutate()}>
+                <Trophy className="mr-1 h-4 w-4" /> {gen.isPending ? "Generating…" : "Generate winners"}
+              </Button>
+              {campaign.leaderboard_generated_at && !everPublished && (
+                <Button variant="outline" disabled={clear.isPending} onClick={() => confirm("Clear all draft leaderboard winners?") && clear.mutate("leaderboard")}>
+                  Clear draft winners
+                </Button>
+              )}
+              <span className="text-xs text-muted-foreground">Publish from the Draw tab — one list covers both.</span>
+            </CardContent>
+          </Card>
+          <WinnersEditor campaignId={campaign.id} type="leaderboard" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} onChanged={refresh} />
+          <LeaderboardTable campaignId={campaign.id} members={data?.overview.enrolments ?? []} onChanged={refresh} />
+        </div>}
+        {view === "history" && <LuckyHistory campaignId={campaign.id} />}
 
     </div>
   );

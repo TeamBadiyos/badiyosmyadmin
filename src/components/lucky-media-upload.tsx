@@ -16,7 +16,7 @@ export function LuckyMediaUpload({
   onChange,
 }: {
   label: string;
-  kind: "banner" | "prize";
+  kind: "banner" | "prize" | "winner";
   value: string;
   onChange: (url: string) => void;
 }) {

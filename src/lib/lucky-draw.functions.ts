@@ -41,6 +41,8 @@ export type LuckyCampaign = {
   leaderboard_rewards_enabled: boolean;
   leaderboard_top_ranks: number;
   winners_published: boolean;
+  winners_published_at: string | null;
+  leaderboard_generated_at: string | null;
   draw_executed_at: string | null;
   draw_seed: string | null;
 };
@@ -93,6 +95,10 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
           full_name: string | null;
           phone: string | null;
           referrals: number;
+          real_referrals: number;
+          adjustment: number;
+          lb_referrals: number;
+          lb_rank: number;
           entries: number;
           tickets?: string[];
           rank: number;
@@ -101,6 +107,11 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
         winners: Array<{
           id: string;
           prize_type: string;
+          prize_id: string | null;
+          offline: boolean;
+          status: "selected" | "notified" | "delivered";
+          photo_url: string | null;
+          note: string | null;
           rank: number | null;
           entries: number | null;
           referrals: number | null;
@@ -193,7 +204,7 @@ const LUCKY_MEDIA_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/
 /** Super Admin only: uploads a banner/prize photo to the public lucky-draw-media bucket and returns its public URL. */
 export const uploadLuckyMedia = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { kind: "banner" | "prize"; contentType: string; base64: string }) => d)
+  .inputValidator((d: { kind: "banner" | "prize" | "winner"; contentType: string; base64: string }) => d)
   .handler(async ({ data, context }) => {
     await requireSuperAdmin(context.supabase, context.userId);
     const ext = LUCKY_MEDIA_TYPES[data.contentType];
@@ -206,4 +217,59 @@ export const uploadLuckyMedia = createServerFn({ method: "POST" })
     const { error } = await bucket.upload(path, buf, { contentType: data.contentType, upsert: false, cacheControl: "31536000" });
     if (error) throw new Error(`Upload failed: ${error.message}`);
     return { url: bucket.getPublicUrl(path).data.publicUrl };
+  });
+
+const callSA = (fn: string) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async ({ data, context }: { data: Record<string, unknown>; context: any }) => {
+    await requireSuperAdmin(context.supabase, context.userId);
+    return rpc(context.supabase, fn, data);
+  };
+
+/** Leaderboard: create DRAFT winners from current rank (real + manual referrals). */
+export const generateLeaderboardWinners = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _campaign_id: string }) => d)
+  .handler(callSA("staff_lucky_draw_generate_leaderboard"));
+
+export const clearDraftWinners = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _campaign_id: string; _type: "lucky_draw" | "leaderboard" }) => d)
+  .handler(callSA("staff_lucky_draw_clear_draft"));
+
+/** Add (winner id null) or change a winner: member (user id) or offline (name + phone). */
+export const setLuckyWinner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (d: { _campaign_id: string; _winner_id: string | null; _prize_id: string | null; _user_id: string | null; _offline_name: string | null; _offline_phone: string | null }) => d,
+  )
+  .handler(callSA("staff_lucky_draw_set_winner"));
+
+export const updateLuckyWinner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _winner_id: string; _status: string; _photo_url: string; _note: string }) => d)
+  .handler(callSA("staff_lucky_draw_update_winner"));
+
+export const removeLuckyWinner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _winner_id: string }) => d)
+  .handler(callSA("staff_lucky_draw_remove_winner"));
+
+/** Leaderboard-only manual referral adjustment; never touches wallet, tickets or referral records. */
+export const adjustLeaderboardReferrals = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _campaign_id: string; _user_id: string; _delta: number; _reason: string }) => {
+    if (!Number.isInteger(d._delta) || d._delta === 0) throw new Error("Adjustment must be a non-zero whole number");
+    if (!d._reason?.trim()) throw new Error("Reason is required");
+    return d;
+  })
+  .handler(callSA("staff_lucky_draw_adjust_referrals"));
+
+export type LuckyHistoryRow = { id: string; action: string; at: string; by: string; before: Record<string, string | number | boolean | null> | null; after: Record<string, string | number | boolean | null> | null };
+export const getLuckyHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { _campaign_id: string }) => d)
+  .handler(async ({ data, context }) => {
+    await requireSuperAdmin(context.supabase, context.userId);
+    return JSON.parse(JSON.stringify(await rpc(context.supabase, "staff_lucky_draw_history", data))) as LuckyHistoryRow[];
   });
