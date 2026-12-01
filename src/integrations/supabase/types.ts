@@ -6298,6 +6298,81 @@ export type Database = {
         }
         Relationships: []
       }
+      lucky_draw_coupon_awards: {
+        Row: {
+          campaign_id: string
+          cancelled_at: string | null
+          coupon_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          notification_request_id: number | null
+          notification_requested_at: string | null
+          notification_sent_at: string | null
+          person_key: string
+          prize_id: string
+          published_at: string
+          recipient_phone: string | null
+          updated_at: string
+          used_once_at: string | null
+          user_id: string | null
+          winner_id: string
+        }
+        Insert: {
+          campaign_id: string
+          cancelled_at?: string | null
+          coupon_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          notification_request_id?: number | null
+          notification_requested_at?: string | null
+          notification_sent_at?: string | null
+          person_key: string
+          prize_id: string
+          published_at: string
+          recipient_phone?: string | null
+          updated_at?: string
+          used_once_at?: string | null
+          user_id?: string | null
+          winner_id: string
+        }
+        Update: {
+          campaign_id?: string
+          cancelled_at?: string | null
+          coupon_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          notification_request_id?: number | null
+          notification_requested_at?: string | null
+          notification_sent_at?: string | null
+          person_key?: string
+          prize_id?: string
+          published_at?: string
+          recipient_phone?: string | null
+          updated_at?: string
+          used_once_at?: string | null
+          user_id?: string | null
+          winner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lucky_draw_coupon_awards_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "lucky_draw_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lucky_draw_coupon_awards_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: true
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lucky_draw_enrolments: {
         Row: {
           campaign_id: string
@@ -13564,6 +13639,7 @@ export type Database = {
         Args: { _city_id: string; _tab: string }
         Returns: Json
       }
+      app_lucky_draw_coupons: { Args: never; Returns: Json }
       app_merchant_issue_signup_agreement: { Args: never; Returns: string }
       app_merchant_onboarding_state: { Args: never; Returns: Json }
       app_my_agreements: { Args: never; Returns: Json }
@@ -15148,20 +15224,43 @@ export type Database = {
         Args: { _city_id: string; _service_key: string }
         Returns: Json
       }
-      lucky_draw_assert_unique_winner: {
-        Args: {
-          _campaign_id: string
-          _except: string
-          _phone: string
-          _user: string
-        }
-        Returns: undefined
-      }
+      lucky_draw_assert_unique_winner:
+        | {
+            Args: {
+              _campaign_id: string
+              _except: string
+              _phone: string
+              _user: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _campaign_id: string
+              _except: string
+              _phone: string
+              _type: string
+              _user: string
+            }
+            Returns: undefined
+          }
       lucky_draw_audit: {
         Args: { _action: string; _after: Json; _before: Json; _id: string }
         Returns: undefined
       }
+      lucky_draw_coupon_notify: {
+        Args: { _award_id: string }
+        Returns: undefined
+      }
+      lucky_draw_coupon_sync: {
+        Args: { _campaign_id?: string }
+        Returns: undefined
+      }
       lucky_draw_display_name: { Args: { _full: string }; Returns: string }
+      lucky_draw_issue_coupons: {
+        Args: { _campaign_id: string; _published_at: string }
+        Returns: undefined
+      }
       lucky_draw_lb_standings: {
         Args: { _campaign_id: string }
         Returns: {
@@ -16557,6 +16656,10 @@ export type Database = {
       staff_lucky_draw_clear_draft: {
         Args: { _campaign_id: string; _type: string }
         Returns: undefined
+      }
+      staff_lucky_draw_coupon_status: {
+        Args: { _campaign_id: string }
+        Returns: Json
       }
       staff_lucky_draw_delete_campaign: {
         Args: { _id: string }
