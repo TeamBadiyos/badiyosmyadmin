@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.app_lucky_draw_coupons() RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public,extensions AS $$
+ SELECT coalesce(jsonb_agg(jsonb_build_object('coupon_id',a.coupon_id,'code','BDYHOUR'||replace(a.id::text,'-',''),'title','Free 1 hour Booking','expires_at',a.expires_at,'status',CASE WHEN a.used_once_at IS NOT NULL THEN 'Used' WHEN a.cancelled_at IS NOT NULL THEN 'Cancelled' WHEN a.expires_at<=now() THEN 'Expired' ELSE 'Issued' END) ORDER BY a.created_at DESC),'[]'::jsonb)
+ FROM public.lucky_draw_coupon_awards a WHERE a.user_id=auth.uid() $$;
