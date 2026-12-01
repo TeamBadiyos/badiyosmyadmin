@@ -285,7 +285,8 @@ function CampaignDetail({
   const enrolled = data?.overview.enrolled ?? 0;
   const pct = campaign.enrolment_target > 0 ? Math.min(100, (enrolled / campaign.enrolment_target) * 100) : 0;
   const ended = new Date(campaign.end_at).getTime() <= Date.now();
-  const canRun = !campaign.draw_executed_at && (ended || (campaign.enrolment_target > 0 && enrolled >= campaign.enrolment_target));
+  const stillActive = !(ended || (campaign.enrolment_target > 0 && enrolled >= campaign.enrolment_target));
+  const canRun = !campaign.draw_executed_at;
 
   const run = useMutation({
     mutationFn: () => runFn({ data: { id: campaign.id } }),
@@ -389,7 +390,7 @@ function CampaignDetail({
               <Button
                 disabled={!canRun || run.isPending}
                 onClick={() => {
-                  if (confirm("Run the lucky draw now? Winners are saved as a draft.")) run.mutate();
+                  if (confirm(stillActive ? "Campaign is still active. Run draw now?" : "Run the lucky draw now? Winners are saved as a draft.")) run.mutate();
                 }}
               >
                 <Dices className="mr-1 h-4 w-4" /> {run.isPending ? "Running…" : "Run Lucky Draw"}
@@ -403,9 +404,6 @@ function CampaignDetail({
                 onClick={() => confirm(everPublished ? "Publish latest winner edits? Unused replaced free-hour coupons will be cancelled. Used coupons stay unchanged." : "Publish winners and issue personal free-hour coupons? Publishing cannot be undone.") && publish.mutate(true)}>
                 {publish.isPending ? "Publishing…" : everPublished ? "Publish latest edits" : "Publish winners"}
               </Button>
-              {!canRun && !campaign.draw_executed_at && (
-                <span className="text-xs text-muted-foreground">Enabled after end date or once target is reached.</span>
-              )}
               {campaign.draw_seed && <span className="text-xs text-muted-foreground">Seed: {campaign.draw_seed}</span>}
               <span className="w-full text-xs text-muted-foreground">
                 Customer App shows only the last published list. Edits after publishing go live when you publish again.
