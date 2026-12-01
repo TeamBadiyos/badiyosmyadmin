@@ -397,13 +397,10 @@ function CampaignDetail({
                   Clear draft winners
                 </Button>
               )}
-              <div className="flex items-center gap-2">
-                <Switch checked={campaign.winners_published} disabled={!hasWinners || publish.isPending} onCheckedChange={(v) => publish.mutate(v)} />
-                <span className="text-sm">Publish winners</span>
-              </div>
-              {campaign.winners_published && (
-                <Button size="sm" variant="outline" disabled={publish.isPending} onClick={() => publish.mutate(true)}>Publish latest edits</Button>
-              )}
+              <Button variant={everPublished ? "outline" : "default"} disabled={!hasWinners || publish.isPending}
+                onClick={() => confirm(everPublished ? "Publish latest winner edits? Unused replaced free-hour coupons will be cancelled. Used coupons stay unchanged." : "Publish winners and issue personal free-hour coupons? Publishing cannot be undone.") && publish.mutate(true)}>
+                {publish.isPending ? "Publishing…" : everPublished ? "Publish latest edits" : "Publish winners"}
+              </Button>
               {!canRun && !campaign.draw_executed_at && (
                 <span className="text-xs text-muted-foreground">Enabled after end date or once target is reached.</span>
               )}
@@ -413,7 +410,7 @@ function CampaignDetail({
               </span>
             </CardContent>
           </Card>
-          <WinnersEditor campaignId={campaign.id} type="lucky_draw" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} onChanged={refresh} />
+          <WinnersEditor campaignId={campaign.id} type="lucky_draw" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} couponAwards={data?.couponAwards ?? []} onChanged={refresh} />
         </div>}
         {view === "leaderboard" && <div className="space-y-4">
           <Card>
@@ -429,7 +426,7 @@ function CampaignDetail({
               <span className="text-xs text-muted-foreground">Publish from the Draw tab — one list covers both.</span>
             </CardContent>
           </Card>
-          <WinnersEditor campaignId={campaign.id} type="leaderboard" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} onChanged={refresh} />
+          <WinnersEditor campaignId={campaign.id} type="leaderboard" prizes={data?.prizes ?? []} winners={data?.overview.winners ?? []} members={data?.overview.enrolments ?? []} couponAwards={data?.couponAwards ?? []} onChanged={refresh} />
           <LeaderboardTable campaignId={campaign.id} members={data?.overview.enrolments ?? []} onChanged={refresh} />
         </div>}
         {view === "history" && <LuckyHistory campaignId={campaign.id} />}

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatPhone } from "@/lib/phone";
+import { winnerPhoneKeys, type PrizeList } from "@/lib/lucky-winner-eligibility";
 import {
   adjustLeaderboardReferrals,
   getLuckyHistory,
@@ -19,6 +20,7 @@ import {
   updateLuckyWinner,
   type getLuckyCampaignDetail,
   type LuckyPrize,
+  type LuckyCouponAward,
 } from "@/lib/lucky-draw.functions";
 import { LuckyMediaUpload } from "@/components/lucky-media-upload";
 
@@ -35,6 +37,7 @@ export function WinnersEditor({
   prizes,
   winners,
   members,
+  couponAwards,
   onChanged,
 }: {
   campaignId: string;
@@ -42,6 +45,7 @@ export function WinnersEditor({
   prizes: LuckyPrize[];
   winners: Winner[];
   members: Member[];
+  couponAwards: LuckyCouponAward[];
   onChanged: () => void;
 }) {
   const [pick, setPick] = useState<{ prizeId: string; winnerId: string | null } | null>(null);
@@ -88,6 +92,19 @@ export function WinnersEditor({
                         <td>{formatPhone(w.phone) || "—"}</td>
                         <td className="font-mono text-xs">{w.entry_no ?? "—"}</td>
                         <td><Badge variant={w.status === "delivered" ? "default" : "secondary"}>{STATUS[w.status]}</Badge></td>
+                        {/^[\s]*free 1 hour booking[\s*]*$/i.test(p.name) && (
+                          <td className="whitespace-nowrap px-2 py-1.5 text-xs">
+                            {(() => {
+                              const phoneKey = (w.phone ?? "").replace(/\D/g, "").slice(-10);
+                              const award = couponAwards.find((a) => a.winner_id === w.id && a.person_key === phoneKey);
+                              return <div className="space-y-1">
+                                <div>Coupon: <Badge variant="outline">{award?.coupon_status ?? "Not issued"}</Badge></div>
+                                <div className="text-muted-foreground">Notification: {award?.notification_status ?? "Pending"}</div>
+                                {award && <div className="text-muted-foreground">Until {new Date(award.expires_at).toLocaleDateString("en-IN")}</div>}
+                              </div>;
+                            })()}
+                          </td>
+                        )}
                         <td>{w.photo_url && <img src={w.photo_url} alt="" className="h-8 w-8 rounded object-cover" />}</td>
                         <td className="whitespace-nowrap text-right">
                           <Button size="sm" variant="ghost" onClick={() => setPick({ prizeId: p.id, winnerId: w.id })}>Change winner</Button>
@@ -104,7 +121,7 @@ export function WinnersEditor({
         );
       })}
       {pick && (
-        <PickWinnerDialog campaignId={campaignId} {...pick} members={members} winners={winners} onClose={() => setPick(null)} onDone={() => { setPick(null); onChanged(); }} />
+        <PickWinnerDialog campaignId={campaignId} type={type} {...pick} members={members} winners={winners} onClose={() => setPick(null)} onDone={() => { setPick(null); onChanged(); }} />
       )}
       {edit && <WinnerDetailsDialog winner={edit} onClose={() => setEdit(null)} onDone={() => { setEdit(null); onChanged(); }} />}
     </div>
@@ -112,14 +129,14 @@ export function WinnersEditor({
 }
 
 function PickWinnerDialog({
-  campaignId, prizeId, winnerId, members, winners, onClose, onDone,
-}: { campaignId: string; prizeId: string; winnerId: string | null; members: Member[]; winners: Winner[]; onClose: () => void; onDone: () => void }) {
+  campaignId, type, prizeId, winnerId, members, winners, onClose, onDone,
+}: { campaignId: string; type: PrizeList; prizeId: string; winnerId: string | null; members: Member[]; winners: Winner[]; onClose: () => void; onDone: () => void }) {
   const [tab, setTab] = useState<"list" | "manual">("list");
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const fn = useServerFn(setLuckyWinner);
-  const winnerPhones = useMemo(() => new Set(winners.filter((w) => w.id !== winnerId).map((w) => (w.phone ?? "").replace(/\D/g, "").slice(-10))), [winners, winnerId]);
+  const winnerPhones = useMemo(() => winnerPhoneKeys(winners, type, winnerId), [winners, type, winnerId]);
   const found = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return members.slice(0, 30);
@@ -132,7 +149,7 @@ function PickWinnerDialog({
     onError: (e) => toast.error(errMsg(e)),
   });
   const choose = (m: Member) => {
-    if (winnerPhones.has((m.phone ?? "").replace(/\D/g, "").slice(-10))) return toast.error("This person already has a prize in this campaign");
+    if (winnerPhones.has((m.phone ?? "").replace(/\D/g, "").slice(-10))) return toast.error("This person already has a prize in this list");
     save.mutate({ userId: m.user_id });
   };
   return (
@@ -150,11 +167,11 @@ function PickWinnerDialog({
               {found.map((m) => {
                 const taken = winnerPhones.has((m.phone ?? "").replace(/\D/g, "").slice(-10));
                 return (
-                  <button key={m.user_id} disabled={save.isPending} onClick={() => choose(m)}
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50">
+                  <Button key={m.user_id} variant="ghost" disabled={save.isPending || taken} onClick={() => choose(m)}
+                    className="flex h-auto w-full items-center justify-between gap-2 rounded-none px-3 py-2 text-left text-sm">
                     <span className="min-w-0 truncate">{m.full_name ?? "—"} · {formatPhone(m.phone)}</span>
                     <span className="shrink-0 font-mono text-xs text-muted-foreground">{taken ? "Already won" : m.entry_no}</span>
-                  </button>
+                  </Button>
                 );
               })}
               {found.length === 0 && <p className="p-3 text-sm text-muted-foreground">No members found.</p>}
@@ -210,7 +227,10 @@ export function LeaderboardTable({ campaignId, members, onChanged }: { campaignI
   const [reason, setReason] = useState("");
   const fn = useServerFn(adjustLeaderboardReferrals);
   const save = useMutation({
-    mutationFn: () => fn({ data: { _campaign_id: campaignId, _user_id: edit!.user_id, _delta: Number(delta), _reason: reason } }),
+    mutationFn: () => {
+      if (!edit) throw new Error("Select a member first");
+      return fn({ data: { _campaign_id: campaignId, _user_id: edit.user_id, _delta: Number(delta), _reason: reason } });
+    },
     onSuccess: () => { toast.success("Leaderboard updated"); setEdit(null); onChanged(); },
     onError: (e) => toast.error(errMsg(e)),
   });
@@ -263,6 +283,10 @@ const ACTION_LABEL: Record<string, string> = {
   lucky_draw_run: "Draw run", leaderboard_winners_generated: "Leaderboard winners generated", winners_draft_cleared: "Draft cleared",
   winner_added: "Winner added", winner_changed: "Winner changed", winner_updated: "Winner details updated", winner_removed: "Winner removed",
   winners_published: "Published", winners_unpublished: "Unpublished", leaderboard_referral_adjusted: "Referral adjustment",
+  winners_edits_published: "Latest edits published", winner_coupon_issued: "Coupon issued",
+  winner_coupon_cancelled: "Unused coupon cancelled", winner_coupon_claimed: "Coupon linked to account",
+  winner_coupon_used: "Coupon used", winner_coupon_notification_pending: "Notification pending",
+  winner_coupon_notification_sent: "Notification sent",
 };
 
 export function LuckyHistory({ campaignId }: { campaignId: string }) {
@@ -272,6 +296,7 @@ export function LuckyHistory({ campaignId }: { campaignId: string }) {
     const a = (r.after ?? {}) as Record<string, unknown>;
     if (r.action === "leaderboard_referral_adjusted") return `${Number(a.delta) > 0 ? "+" : ""}${a.delta} → ${a.count} · ${a.reason}`;
     if (r.action === "winners_draft_cleared") return String(((r.before ?? {}) as Record<string, unknown>).type ?? "");
+    if (r.action.startsWith("winner_coupon_")) return `${String(a.award_id ?? "").slice(0, 8)}${a.expires_at ? ` · Until ${new Date(String(a.expires_at)).toLocaleDateString("en-IN")}` : ""}`;
     return "";
   };
   return (

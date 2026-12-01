@@ -60,6 +60,16 @@ export type LuckyPrize = {
   rank_to: number | null;
 };
 
+export type LuckyCouponAward = {
+  id: string;
+  winner_id: string;
+  person_key: string;
+  coupon_id: string;
+  coupon_status: "Issued" | "Used" | "Expired" | "Cancelled";
+  notification_status: "Sent" | "Pending";
+  expires_at: string;
+};
+
 export const listLuckyCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -76,16 +86,20 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
-    await requireRewardsViewer(context.supabase, context.userId);
+    await requireSuperAdmin(context.supabase, context.userId);
     const { data: prizes, error } = await context.supabase
       .from("lucky_draw_prizes")
       .select("*")
       .eq("campaign_id", data.id)
       .order("sort_no");
     if (error) throw new Error(error.message);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await rpc(supabaseAdmin, "lucky_draw_coupon_sync", { _campaign_id: data.id });
     const overview = await rpc(context.supabase, "staff_lucky_draw_overview", { _campaign_id: data.id });
+    const couponAwards = await rpc(context.supabase, "staff_lucky_draw_coupon_status", { _campaign_id: data.id });
     return {
       prizes: (prizes ?? []) as LuckyPrize[],
+      couponAwards: couponAwards as LuckyCouponAward[],
       overview: overview as {
         enrolled: number;
         total_entries: number;
@@ -196,6 +210,9 @@ export const publishLuckyWinners = createServerFn({ method: "POST" })
       _campaign_id: data.id,
       _published: data.published,
     });
+    // Confirm delivery from the sender's response; a queued request is not "Sent".
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await rpc(supabaseAdmin, "lucky_draw_coupon_sync", { _campaign_id: data.id });
     return { ok: true };
   });
 
