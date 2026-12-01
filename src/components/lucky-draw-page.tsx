@@ -351,11 +351,13 @@ function CampaignDetail({
       </Card>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Enrolled" value={enrolled.toLocaleString("en-IN")} />
+        <Kpi label="Enrolled" value={data?.overviewError ? "Error" : enrolled.toLocaleString("en-IN")} />
         <Kpi label="Target" value={`${pct.toFixed(1)}% of ${campaign.enrolment_target}`} />
-        <Kpi label="Entries" value={(data?.overview.total_entries ?? 0).toLocaleString("en-IN")} />
+        <Kpi label="Entries" value={data?.overviewError ? "Error" : (data?.overview.total_entries ?? 0).toLocaleString("en-IN")} />
         <Kpi label="Draw" value={campaign.draw_executed_at ? fmt(campaign.draw_executed_at) : canRun ? "Ready" : "Not yet"} />
       </div>
+      {data?.overviewError && <p role="alert" className="text-sm text-destructive">Enrolled, Entries and Enrolments: {data.overviewError}</p>}
+      {data?.couponError && <p role="alert" className="text-sm text-destructive">Coupon status: {data.couponError}</p>}
 
       <div className="flex gap-2">
         {(["prizes", "enrolments", "draw", "leaderboard", "history"] as const).map((k) => (
@@ -379,7 +381,7 @@ function CampaignDetail({
           )}
         </div>}
         {view === "enrolments" && <div>
-          <EnrolmentsTable rows={data?.overview.enrolments ?? []} title={campaign.title} />
+          {data?.overviewError ? <p role="alert" className="text-sm text-destructive">{data.overviewError}</p> : <EnrolmentsTable rows={data?.overview.enrolments ?? []} title={campaign.title} />}
         </div>}
         {view === "draw" && <div className="space-y-4">
           <Card>

@@ -94,12 +94,23 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
       .order("sort_no");
     if (error) throw new Error(error.message);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await rpc(supabaseAdmin, "lucky_draw_coupon_sync", { _campaign_id: data.id });
-    const overview = await rpc(context.supabase, "staff_lucky_draw_overview", { _campaign_id: data.id });
-    const couponAwards = await rpc(context.supabase, "staff_lucky_draw_coupon_status", { _campaign_id: data.id });
+    const safe = async (fn: string, client: any) => {
+      try {
+        return { value: await rpc(client, fn, { _campaign_id: data.id }), error: null as string | null };
+      } catch (e) {
+        console.error(`[lucky-draw] ${fn} failed`, e);
+        return { value: null, error: "Could not load this section. Please refresh." as string | null };
+      }
+    };
+    await safe("lucky_draw_coupon_sync", supabaseAdmin);
+    const ov = await safe("staff_lucky_draw_overview", context.supabase);
+    const ca = await safe("staff_lucky_draw_coupon_status", context.supabase);
+    const overview = ov.value ?? { enrolled: 0, total_entries: 0, enrolments: [], winners: [] };
     return {
       prizes: (prizes ?? []) as LuckyPrize[],
-      couponAwards: couponAwards as LuckyCouponAward[],
+      overviewError: ov.error,
+      couponError: ca.error,
+      couponAwards: (ca.value ?? []) as LuckyCouponAward[],
       overview: overview as {
         enrolled: number;
         total_entries: number;
