@@ -23,4 +23,6 @@ The inspected Badiyos User snapshot is read-only from this project.
 
 - Four frontend eligibility tests passed.
 - Rolled-back SQL checks passed for independent rank/list uniqueness, publish issuance, 60-minute discount at 120/180 minutes, service/account restrictions, 30-day expiry, offline claiming, duplicate publish, replacement cancellation, used protection, History and unchanged wallet/referral/ticket counts.
+- A second rolled-back suite passed for actual finalization/guard triggers: ₹289/120 minutes discounts ₹144.50; 18% GST on the remaining ₹144.50, plus ₹50 travel/₹9 travel GST, gives ₹230 with existing rounding. It rejects incorrect or cancelled reserved discounts. Exact notification content, device-event queuing, single request, simulated Sent confirmation and owner/staff account access passed.
+- No persistent test campaign, award or fake device remained. The preview's protected page still redirects to sign-in, and the preview build is error-free.
 - Signed-in Command Center/Customer App screens and physical push receipt remain unverified: the external Supabase project cannot mint a browser session here.

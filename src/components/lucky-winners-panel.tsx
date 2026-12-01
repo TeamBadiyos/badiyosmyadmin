@@ -285,6 +285,7 @@ const ACTION_LABEL: Record<string, string> = {
   winners_published: "Published", winners_unpublished: "Unpublished", leaderboard_referral_adjusted: "Referral adjustment",
   winners_edits_published: "Latest edits published", winner_coupon_issued: "Coupon issued",
   winner_coupon_cancelled: "Unused coupon cancelled", winner_coupon_claimed: "Coupon linked to account",
+  winner_coupon_restored: "Original coupon restored",
   winner_coupon_used: "Coupon used", winner_coupon_notification_pending: "Notification pending",
   winner_coupon_notification_sent: "Notification sent",
 };
