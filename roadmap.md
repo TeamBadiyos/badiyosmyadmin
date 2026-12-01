@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Separate leaderboard/Lucky Draw winner eligibility; add publish-issued personal free-hour coupons, replacement safety, offline claiming, notification tracking and History.
+- [ ] Verify winner/coupon rules with rolled-back regression tests; inspect Customer App coupon and notification contracts and document any separate-app work.
 - [x] Repair expert_matches_group permission failure without exposing protected skill data: reproduced authenticated booking-read denial, replaced only the Solar RLS helper call with equivalent caller-owned approved skills, preserved every function ACL; restricted-role Dashboard/Live Ops reads, availability, dispatch eligibility and Expert/Customer read contracts passed. Signed-in screens remain unverified because external Supabase sessions and separate app access are unavailable.
 - [x] Add independent Clean Solar GST at 18%, Active, with existing audited Edit controls; rolled-back checkout isolation/disabled-tax tests passed and other taxes preserved. Signed-in Tax Settings checks unavailable for user-managed Supabase.
 - [x] Add Clean Solar using shared bookings: navigation/tabs, system-size prices, independent hourly slots, requirements, city status, Solar skills and operations filters; preserve Home/Auto.
