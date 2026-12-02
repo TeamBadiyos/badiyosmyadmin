@@ -1,0 +1,3 @@
+# Lucky Draw enrolments
+- Merge offline reference rows only in Enrolments; keep online member arrays for winners and leaderboard — why: reference entries must never receive account benefits.
+- Read offline rows through the staff overview and edit through the authenticated Super Admin server function calling a service-only RPC with verified actor identity — why: table RLS stays policy-free and customer RPC access stays revoked.

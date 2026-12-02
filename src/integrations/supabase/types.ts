@@ -17198,15 +17198,26 @@ export type Database = {
         Args: { _id: string }
         Returns: undefined
       }
-      staff_lucky_draw_edit_offline_entry: {
-        Args: {
-          _campaign_id: string
-          _entry_id: string
-          _full_name: string
-          _phone: string
-        }
-        Returns: undefined
-      }
+      staff_lucky_draw_edit_offline_entry:
+        | {
+            Args: {
+              _campaign_id: string
+              _entry_id: string
+              _full_name: string
+              _phone: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _campaign_id: string
+              _entry_id: string
+              _full_name: string
+              _phone: string
+              _staff_uid: string
+            }
+            Returns: undefined
+          }
       staff_lucky_draw_generate_leaderboard: {
         Args: { _campaign_id: string }
         Returns: Json

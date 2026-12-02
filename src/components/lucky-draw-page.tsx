@@ -27,7 +27,9 @@ import {
   saveLuckyPrize,
   type LuckyCampaign,
   type LuckyPrize,
+  type LuckyEnrolmentRow,
 } from "@/lib/lucky-draw.functions";
+import { LuckyOfflineEntryDialog } from "@/components/lucky-offline-entry-dialog";
 import { LuckyMediaUpload } from "@/components/lucky-media-upload";
 import { LeaderboardTable, LuckyHistory, WinnersEditor } from "@/components/lucky-winners-panel";
 
@@ -382,7 +384,7 @@ function CampaignDetail({
           )}
         </div>}
         {view === "enrolments" && <div>
-          {data?.overviewError ? <p role="alert" className="text-sm text-destructive">{data.overviewError}</p> : <EnrolmentsTable rows={data?.overview.enrolments ?? []} title={campaign.title} />}
+          {data?.overviewError ? <p role="alert" className="text-sm text-destructive">{data.overviewError}</p> : <EnrolmentsTable rows={[...(data?.overview.enrolments ?? []), ...(data?.overview.offline_entries ?? [])]} title={campaign.title} campaignId={campaign.id} onChanged={refresh} />}
         </div>}
         {view === "draw" && <div className="space-y-4">
           <Card>
@@ -591,7 +593,7 @@ function PrizeList({
 }
 
 type FlatTicketRow = {
-  r: { entry_no: string; full_name: string | null; phone: string | null; referrals: number; entries: number; rank: number; enrolled_at: string; tickets?: string[] };
+  r: LuckyEnrolmentRow;
   ticket: string;
   first: boolean;
 };
@@ -599,11 +601,16 @@ type FlatTicketRow = {
 function EnrolmentsTable({
   rows,
   title,
+  campaignId,
+  onChanged,
 }: {
-  rows: Array<{ entry_no: string; full_name: string | null; phone: string | null; referrals: number; entries: number; rank: number; enrolled_at: string; tickets?: string[] }>;
+  rows: LuckyEnrolmentRow[];
   title: string;
+  campaignId: string;
+  onChanged: () => void;
 }) {
   const [q, setQ] = useState("");
+  const [edit, setEdit] = useState<LuckyEnrolmentRow | null>(null);
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return rows;
@@ -627,7 +634,7 @@ function EnrolmentsTable({
       { key: "ticket", label: "Ticket No", value: (x) => x.ticket },
       { key: "name", label: "Full name", value: (x) => x.r.full_name },
       { key: "phone", label: "Phone", value: (x) => x.r.phone },
-      { key: "type", label: "Type", value: (x) => (x.first ? "Signup" : "Ref bonus") },
+      { key: "type", label: "Type", value: (x) => (x.r.offline_entry_id ? "" : x.first ? "Signup" : "Ref bonus") },
       { key: "referrals", label: "Referrals", value: (x) => (x.first ? x.r.referrals : null), type: "number" },
       { key: "entries", label: "Entries", value: (x) => (x.first ? x.r.entries : null), type: "number" },
       { key: "enrolled", label: "Enrolled at", value: (x) => (x.first ? x.r.enrolled_at : null), display: (x) => (x.first ? fmt(x.r.enrolled_at) : "—") },
@@ -654,7 +661,7 @@ function EnrolmentsTable({
     const lines = [
       ["#", "Ticket No", "Full name", "Phone", "Type", "Referrals", "Entries", "Enrolled at"].join(","),
       ...display.map(({ r, ticket, first, serial }) =>
-        [serial, ticket, r.full_name, r.phone, first ? "Signup" : "Ref bonus", first ? r.referrals : "", first ? r.entries : "", first ? fmt(r.enrolled_at) : ""].map(esc).join(","),
+        [serial, ticket, r.full_name, r.phone, r.offline_entry_id ? "" : first ? "Signup" : "Ref bonus", first ? r.referrals : "", first ? r.entries : "", first ? fmt(r.enrolled_at) : ""].map(esc).join(","),
       ),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -686,26 +693,29 @@ function EnrolmentsTable({
                     <SortFilterHeader {...sf.headerProps(c.key)} />
                   </th>
                 ))}
+                <th />
               </tr>
             </thead>
             <tbody>
-              {display.slice(0, 1000).map(({ r, ticket, first, serial }) => (
+              {display.map(({ r, ticket, first, serial }) => (
                 <tr key={ticket} className="border-t">
                   <td className="py-1">{serial}</td>
                   <td className="py-1 font-mono">{ticket}</td>
                   <td>{r.full_name ?? "—"}</td>
-                  <td>{(formatPhone(r.phone) || "—")}</td>
+                  <td>{formatPhone(r.phone) || (r.offline_entry_id ? "" : "—")}</td>
                   <td>
-                    <Badge variant={first ? "secondary" : "outline"}>{first ? "Signup" : "Ref bonus"}</Badge>
+                    {!r.offline_entry_id && <Badge variant={first ? "secondary" : "outline"}>{first ? "Signup" : "Ref bonus"}</Badge>}
                   </td>
                   <td>{first ? r.referrals : ""}</td>
                   <td>{first ? r.entries : ""}</td>
                   <td>{first ? fmt(r.enrolled_at) : ""}</td>
+                  <td>{r.offline_entry_id && <Button size="icon" variant="ghost" aria-label={`Edit entry ${ticket}`} title="Edit entry" onClick={() => setEdit(r)}><Pencil className="h-4 w-4" /></Button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {edit && <LuckyOfflineEntryDialog row={edit} campaignId={campaignId} onClose={() => setEdit(null)} onChanged={onChanged} />}
       </CardContent>
     </Card>
   );

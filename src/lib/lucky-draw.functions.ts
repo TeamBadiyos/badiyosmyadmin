@@ -70,6 +70,31 @@ export type LuckyCouponAward = {
   expires_at: string;
 };
 
+export type LuckyEnrolmentRow = {
+  entry_no: string;
+  full_name: string | null;
+  phone: string | null;
+  referrals: number;
+  entries: number;
+  rank: number;
+  enrolled_at: string;
+  tickets?: string[];
+  offline_entry_id?: string;
+};
+
+export const editLuckyOfflineEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { campaignId: string; entryId: string; fullName: string; phone: string }) => d)
+  .handler(async ({ data, context }) => {
+    await requireSuperAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await rpc(supabaseAdmin, "staff_lucky_draw_edit_offline_entry", {
+      _campaign_id: data.campaignId, _entry_id: data.entryId,
+      _full_name: data.fullName, _phone: data.phone, _staff_uid: context.userId,
+    });
+    return { ok: true };
+  });
+
 export const listLuckyCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -114,6 +139,7 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
       overview: overview as {
         enrolled: number;
         total_entries: number;
+        offline_entries?: LuckyEnrolmentRow[];
         enrolments: Array<{
           user_id: string;
           entry_no: string;

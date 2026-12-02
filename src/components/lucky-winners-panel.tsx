@@ -288,6 +288,7 @@ const ACTION_LABEL: Record<string, string> = {
   winner_coupon_restored: "Original coupon restored",
   winner_coupon_used: "Coupon used", winner_coupon_notification_pending: "Notification pending",
   winner_coupon_notification_sent: "Notification sent",
+  offline_entry_edited: "Entry edited",
 };
 
 export function LuckyHistory({ campaignId }: { campaignId: string }) {
@@ -295,6 +296,7 @@ export function LuckyHistory({ campaignId }: { campaignId: string }) {
   const { data = [] } = useQuery({ queryKey: ["lucky-history", campaignId], queryFn: () => fn({ data: { _campaign_id: campaignId } }) });
   const describe = (r: (typeof data)[number]) => {
     const a = (r.after ?? {}) as Record<string, unknown>;
+    if (r.action === "offline_entry_edited") return `${String(a.ticket_no ?? "")} · ${String(a.full_name ?? "")} · ${String(a.phone ?? "")}`;
     if (r.action === "leaderboard_referral_adjusted") return `${Number(a.delta) > 0 ? "+" : ""}${a.delta} → ${a.count} · ${a.reason}`;
     if (r.action === "winners_draft_cleared") return String(((r.before ?? {}) as Record<string, unknown>).type ?? "");
     if (r.action.startsWith("winner_coupon_")) return `${String(a.award_id ?? "").slice(0, 8)}${a.expires_at ? ` · Until ${new Date(String(a.expires_at)).toLocaleDateString("en-IN")}` : ""}`;
