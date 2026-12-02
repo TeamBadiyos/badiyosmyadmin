@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Merge Lucky Draw offline reference entries into the staff Enrolments list and totals; add audited name/phone editing without accounts, rewards or winner changes; verify access and regression rules.
 - [x] Separate leaderboard/Lucky Draw eligibility; add publish-issued personal free-hour coupons, replacement safety, offline claims, confirmed notification tracking and History.
 - [x] Verify coupon/winner rules with two rolled-back SQL suites and four frontend tests, including post-discount GST/travel, single notification queue, simulated confirmation and owner/staff isolation. No test coupons, devices or money persist.
 - [ ] Add Customer App Coupons history/Expired labels, direct notification-tap handling and login claim hook; blocked by that project's read-only snapshot. Handoff: docs/lucky-draw-coupon-customer-app.md. Signed-in screens and real phone receipt remain unverified because external Supabase cannot mint a session here.
