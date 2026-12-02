@@ -62,4 +62,15 @@ BEGIN
  'leaderboard',(SELECT coalesce(jsonb_agg(to_jsonb(l) ORDER BY l.user_id),'[]') FROM public.lucky_draw_lb_standings(c) l)), 'Accounts, benefits, members or winners changed';
  RAISE NOTICE 'Offline enrolment, count, edit, History and isolation checks passed';
 END $test$;
+-- Exercise the actual staff database role, not just claims under postgres.
+SET LOCAL ROLE authenticated;
+DO $staff$
+DECLARE o jsonb; exposed bigint := 0;
+BEGIN
+ o := public.staff_lucky_draw_overview('f47ccb58-c1b5-44d2-a5d8-d541c6a29499');
+ ASSERT (o->>'enrolled')::int=2112 AND (o->>'total_entries')::int=2282, 'Signed-in staff totals failed';
+ BEGIN SELECT count(*) INTO exposed FROM public.lucky_draw_offline_entries; EXCEPTION WHEN insufficient_privilege THEN exposed:=0; END;
+ ASSERT exposed=0, 'Client can directly read offline entries';
+END $staff$;
+RESET ROLE;
 ROLLBACK;
