@@ -15,3 +15,6 @@ Read `app_service_content('clean', cityId)` as before. `hero` now includes:
 In Video mode render the image immediately, then a video with `poster=image_url`, `muted`, `playsInline`, and optional first-screen autoplay/loop. Keep the image visible until playback starts; on load/play failure show the image again. Respect reduced motion and offer pause if autoplaying. Image mode uses the existing image renderer. Do not use these fields for other services.
 
 The separate Customer App renderer is not changed in this project. Its real device playback remains unverified.
+## Verification
+
+Twenty unit tests passed for MP4 size/type/signature, required image/video, defaults and service isolation. Rollback-only SQL tests passed for staff saves, poster enforcement, external-URL rejection, save audit, anonymous public reads, denied anonymous writes and exact other-service response/settings preservation. Existing saved hero media was not changed. The running app shows its Log In gate; signed-in upload and Customer App playback remain unverified.

@@ -1,6 +1,6 @@
 # Roadmap
-- [ ] Add Clean Home Image/Video controls in existing content, MP4-only 5 MB upload and mandatory poster; verify rules and public read contract.
-- [ ] Render Clean Home video in the separate Customer App; blocked by that project’s read-only source.
+- [x] Add Clean Home Image/Video controls in existing content, MP4-only 5 MB upload and mandatory poster; 20 rule tests and rollback-only staff save/audit/public-read/other-service-isolation checks passed. Signed-in upload remains unverified without a real staff session.
+- [ ] Render Clean Home video in the separate Customer App and verify device playback; blocked by separate-project source access. Contract: docs/clean-home-hero-video.md.
 - [x] Reuse shared service statuses for global one-click visibility and Rewards contest OFF; rollback-only customer read/write, staff save, audit and data-preservation checks passed; latest build OK, no new security warnings (existing findings unchanged).
 - [ ] Integrate visibility rendering in the separate Customer App and verify signed-in global controls; blocked by missing Customer App source and unavailable user-managed Supabase preview session. Contract: docs/service-visibility-customer-app.md.
 - [x] Merge Lucky Draw offline reference entries into Enrolments with search/sort/CSV, blank Type and audited editing; verified 2,112 enrolled / 2,282 entries and rollback-only edit/History/access/account/reward/winner isolation. Signed-in screen verification unavailable because external Supabase cannot mint a browser session; no new security warnings, existing findings unchanged.
