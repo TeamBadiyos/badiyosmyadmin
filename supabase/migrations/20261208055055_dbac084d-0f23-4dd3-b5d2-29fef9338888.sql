@@ -1,0 +1,1 @@
+DROP FUNCTION public.staff_cc_service_visibility();

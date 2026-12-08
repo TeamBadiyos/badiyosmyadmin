@@ -16730,10 +16730,6 @@ export type Database = {
         Args: { _id: string; _kind: string }
         Returns: number
       }
-      staff_cc_service_visibility: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
       staff_city_template: { Args: { _from: string }; Returns: Json }
       staff_clear_availability_override: {
         Args: { _target_id: string; _target_type: string }
