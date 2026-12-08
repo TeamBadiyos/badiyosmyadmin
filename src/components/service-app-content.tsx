@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useCity } from "@/lib/city-scope";
-import { getServiceContent, resetServiceContent, saveServiceContent, uploadServiceContentImage } from "@/lib/homepage.functions";
+import { getServiceContent, resetServiceContent, saveServiceContent, uploadServiceContentImage, uploadCleanHeroVideo } from "@/lib/homepage.functions";
+import { validateHeroVideoFile } from "@/lib/hero-video";
+import { HeroVideoPreview } from "@/components/hero-video-preview";
 import { BANNER_STATES, NOTE_ICONS, PLACEHOLDERS, normalizeServiceContent, slabAt, slabError, uncoveredRanges, validateServiceContent, type Banner, type BannerState, type BannerText, type Slab, type Card, type Line, type LiveOption, type OptionExtra, type ServiceContent, type ServiceKey } from "@/lib/service-content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +34,7 @@ export function ServiceAppContent({ service }: { service: ServiceKey }) {
   const [target, setTarget] = useState<"city" | "default">("city");
   const cityId = target === "default" ? null : city?.id ?? null;
   const get = useServerFn(getServiceContent), save = useServerFn(saveServiceContent), reset = useServerFn(resetServiceContent), upload = useServerFn(uploadServiceContentImage);
+  const uploadVideo = useServerFn(uploadCleanHeroVideo);
   const [m, setM] = useState<ServiceContent | null>(null);
   const [live, setLive] = useState<LiveOption[]>([]);
   const [isDefault, setIsDefault] = useState(true);
@@ -58,6 +61,21 @@ export function ServiceAppContent({ service }: { service: ServiceKey }) {
       } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
     };
     inp.click();
+  }
+  function pickVideo() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "video/mp4,.mp4";
+    input.onchange = async () => {
+      const file = input.files?.[0]; if (!file) return;
+      const error = validateHeroVideoFile(file); if (error) return toast.error(error);
+      setBusy(true);
+      try {
+        const data = new FormData(); data.set("file", file); if (cityId) data.set("cityId", cityId);
+        const { url } = await uploadVideo({ data });
+        setM((current) => current ? { ...current, hero: { ...current.hero, video_url: url } } : current);
+      } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    };
+    input.click();
   }
   async function onSave() {
     if (!m) return;
@@ -123,6 +141,22 @@ export function ServiceAppContent({ service }: { service: ServiceKey }) {
               {service === "clean" && <Input value={m.hero.cards_title} maxLength={40} placeholder="Section title (above the cards)" onChange={(e) => setHero({ cards_title: e.target.value })} />}
               {service === "clean" && <Input value={m.hero.cards_title_mr} maxLength={40} placeholder="विभाग शीर्षक (मराठी)" onChange={(e) => setHero({ cards_title_mr: e.target.value })} />}
             </div>
+            {service === "clean" && <label className="mt-3 flex items-center gap-2 text-sm">Hero media type
+              <select aria-label="Hero media type" disabled={busy} value={m.hero.media_type ?? "image"}
+                onChange={(e) => setHero({ media_type: e.target.value === "video" ? "video" : "image" })}
+                className="h-9 rounded-md border border-border bg-background px-2">
+                <option value="image">Image</option><option value="video">Video</option>
+              </select>
+            </label>}
+            {service === "clean" && m.hero.media_type === "video" && <div className="mt-2 space-y-2 rounded-md border border-border p-3">
+              <p className="text-xs text-muted-foreground">MP4 only, max 5 MB. The hero image below is required as the poster and fallback while loading or if video fails.</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {m.hero.video_url && <HeroVideoPreview key={m.hero.video_url} url={m.hero.video_url} poster={m.hero.image_url} />}
+                <Button size="sm" variant="outline" disabled={busy} onClick={pickVideo}>{m.hero.video_url ? "Replace video" : "Upload video"}</Button>
+                {m.hero.video_url && <Button size="sm" variant="ghost" disabled={busy} onClick={() => setHero({ video_url: null })}>Remove video</Button>}
+              </div>
+              {!m.hero.image_url && <p role="alert" className="text-xs text-destructive">Upload a hero image as poster and fallback before saving Video mode.</p>}
+            </div>}
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <Photo url={m.hero.image_url} w={80} h={100} contain />
               <Button size="sm" variant="outline" disabled={busy} onClick={() => pick("hero", 600, 750, (url) => setHero({ image_url: url }))}>{m.hero.image_url ? "Replace" : "Upload"}</Button>
@@ -374,7 +408,9 @@ function Preview({ m, live, lang, setLang, service }: { m: ServiceContent; live:
             <div className="text-[11px] leading-tight opacity-90">{t(m.hero.subline, m.hero.subline_mr)}</div>
             <span className="inline-block rounded-full bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground">{t(m.hero.button, m.hero.button_mr)}</span>
           </div>
-          {m.hero.image_url && <img src={m.hero.image_url} alt="" className="absolute bottom-0 right-1 h-[125px] object-contain" />}
+          {service === "clean" && m.hero.media_type === "video" && m.hero.video_url
+            ? <div className="absolute bottom-0 right-1"><HeroVideoPreview key={m.hero.video_url} url={m.hero.video_url} poster={m.hero.image_url} /></div>
+            : m.hero.image_url && <img src={m.hero.image_url} alt="" className="absolute bottom-0 right-1 h-[125px] object-contain" />}
         </div>
         {service === "clean" && <div className="text-[11px] font-bold text-foreground">{t(m.hero.cards_title, m.hero.cards_title_mr)}</div>}
         <div className="grid grid-cols-3 gap-2">

@@ -61,3 +61,16 @@ describe("banner slabs", () => {
     expect(vsc(m, [])).toMatch(/unknown placeholder \{time\}/);
   });
 });
+
+ describe("Clean Home media isolation", () => {
+  it("loads video fields only for Clean Home", () => {
+    const p = { hero: { media_type: "video", video_url: "https://example.com/hero.mp4" } };
+    expect(nsc(p, "clean").hero.media_type).toBe("video");
+    expect(nsc(p, "clean").hero.video_url).toBe(p.hero.video_url);
+    expect(nsc({}, "clean").hero.media_type).toBe("image");
+    for (const service of ["wash", "solar", "courier"] as const) {
+      expect(nsc(p, service).hero.media_type).toBeUndefined();
+      expect(nsc(p, service).hero.video_url).toBeUndefined();
+    }
+  });
+});

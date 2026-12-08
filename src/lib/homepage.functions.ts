@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isMp4, validateHeroVideoFile } from "@/lib/hero-video";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type JsonRecord = Record<string, any>;
@@ -217,5 +218,36 @@ export const uploadServiceContentImage = createServerFn({ method: "POST" })
       actor_id: context.userId, action: `upload_${data.service}_content_image`, target_table: "homepage_sections",
       target_id: data.cityId, before_state: null, after_state: { path, kind: data.kind },
     });
+    return { url: catalogImageUrl(path) as string };
+  });
+
+export const uploadCleanHeroVideo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: FormData) => {
+    if (!(input instanceof FormData)) throw new Error("Choose an MP4 file");
+    const file = input.get("file");
+    if (!(file instanceof File)) throw new Error("Choose an MP4 file");
+    const error = validateHeroVideoFile(file); if (error) throw new Error(error);
+    const cityId = input.get("cityId");
+    if (cityId != null && (typeof cityId !== "string" || !/^[0-9a-f-]{36}$/i.test(cityId))) throw new Error("Invalid city");
+    return { file, cityId: cityId as string | null };
+  })
+  .handler(async ({ data, context }) => {
+    await requireHomepageStaff(context.supabase, context.userId);
+    const bytes = new Uint8Array(await data.file.arrayBuffer());
+    if (!isMp4(bytes)) throw new Error("This file is not a valid MP4 video.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { CATALOG_BUCKET, catalogImageUrl } = await import("@/lib/catalog-images");
+    const path = `service-content/clean/${data.cityId ?? "default"}/hero-video-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.mp4`;
+    const { error } = await supabaseAdmin.storage.from(CATALOG_BUCKET).upload(path, bytes, { contentType: "video/mp4", upsert: false });
+    if (error) throw new Error(error.message);
+    const { error: auditError } = await supabaseAdmin.from("audit_logs").insert({
+      actor_id: context.userId, action: "upload_clean_content_video", target_table: "homepage_sections",
+      target_id: data.cityId, before_state: null, after_state: { path, kind: "hero", size: bytes.length },
+    });
+    if (auditError) {
+      await supabaseAdmin.storage.from(CATALOG_BUCKET).remove([path]);
+      throw new Error("Video upload could not be recorded. Please try again.");
+    }
     return { url: catalogImageUrl(path) as string };
   });
