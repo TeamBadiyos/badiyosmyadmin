@@ -412,6 +412,7 @@ export type Database = {
           min_supported_version: string
           min_supported_version_code: number
           play_store_url: string | null
+          show_contest_in_rewards: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -426,6 +427,7 @@ export type Database = {
           min_supported_version?: string
           min_supported_version_code?: number
           play_store_url?: string | null
+          show_contest_in_rewards?: boolean
           updated_at?: string
         }
         Update: {
@@ -439,6 +441,7 @@ export type Database = {
           min_supported_version?: string
           min_supported_version_code?: number
           play_store_url?: string | null
+          show_contest_in_rewards?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -10658,6 +10661,7 @@ export type Database = {
           slug: string
           updated_at: string
           vertical_type: string
+          visibility_status: string
         }
         ComputedFields: never
         Insert: {
@@ -10672,6 +10676,7 @@ export type Database = {
           slug: string
           updated_at?: string
           vertical_type: string
+          visibility_status?: string
         }
         Update: {
           created_at?: string
@@ -10685,6 +10690,7 @@ export type Database = {
           slug?: string
           updated_at?: string
           vertical_type?: string
+          visibility_status?: string
         }
         Relationships: []
       }
@@ -14000,6 +14006,10 @@ export type Database = {
       app_store_next_open: { Args: { _m: string }; Returns: string }
       app_store_page: { Args: { _store_id: string }; Returns: Json }
       app_svc_key: { Args: { _k: string }; Returns: string }
+      app_visibility_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       app_wallet_history: {
         Args: { _before?: string; _limit?: number }
         Returns: Json
@@ -17831,6 +17841,14 @@ export type Database = {
       staff_set_finance_flag: {
         Args: { _key: string; _value: boolean }
         Returns: undefined
+      }
+      staff_set_global_visibility: {
+        Args: {
+          _service_key?: string
+          _show_contest?: boolean
+          _status?: string
+        }
+        Returns: Json
       }
       staff_set_homepage_section_active: {
         Args: { _active: boolean; _id: string }
