@@ -1,5 +1,5 @@
 import { useCCVisibility } from "@/lib/use-cc-visibility";
-import { showSummaryRow } from "@/lib/cc-visibility";
+import { showSummaryRow, totalSummary } from "@/lib/cc-visibility";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -95,13 +95,13 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
   const fssai = useQuery({ queryKey: ["fssai-alerts"], queryFn: () => fssaiFn(), refetchInterval: 300_000 }).data ?? [];
   const d = q.data as { services?: Record<string, Record<string, number | null>>; alerts?: Record<string, number> } | undefined;
   const a = d?.alerts ?? {};
-  const approvals = Number(a.pending_products_store ?? 0) + Number(a.pending_products_food ?? 0);
+  const approvals = (ccVisibility.isVisible("store") ? Number(a.pending_products_store ?? 0) : 0) + (ccVisibility.isVisible("food") ? Number(a.pending_products_food ?? 0) : 0);
   const alerts = [
-    { n: approvals, label: "Approvals pending", nav: Number(a.pending_products_store ?? 0) > 0 ? "store-orders" : "food-orders" },
+    { n: approvals, label: "Approvals pending", nav: ccVisibility.isVisible("store") && Number(a.pending_products_store ?? 0) > 0 ? "store-orders" : "food-orders" },
     { n: Number(a.refunds_failed ?? 0), label: "Refunds failed", nav: "fin-refunds" },
     { n: Number(a.instant_to_pay ?? 0), label: "Instant pay today", nav: "fin-instant" },
     { n: Number(a.carry_forward_merchants ?? 0), label: "Carry-forward merchants", nav: "fin-settlements" },
-    { n: fssai.length, label: "Restaurant FSSAI expiring/expired", nav: "food-orders" },
+    { n: ccVisibility.isVisible("food") ? fssai.length : 0, label: "Restaurant FSSAI expiring/expired", nav: "food-orders" },
     { n: noDev.length, label: `Experts not receiving job alerts${noDev.some((x) => x.online) ? ` (${noDev.filter((x) => x.online).length} online)` : ""}`, nav: "clean-experts" },
   ].filter((x) => x.n > 0);
 
@@ -113,8 +113,7 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
     const m = money?.[r.key];
     return { r, orders: Number(m?.orders ?? 0), cancelled: Number(v.cancelled ?? 0), gross: m?.gross ?? 0, discount: m?.discount ?? 0, refund: m?.refund ?? 0, net: m?.net ?? 0, earning: Number(m?.earning ?? 0) };
   });
-  const tot = rows.reduce((t, x) => ({ orders: t.orders + x.orders, cancelled: t.cancelled + x.cancelled, gross: t.gross + x.gross, discount: t.discount + x.discount, refund: t.refund + x.refund, net: t.net + x.net, earning: t.earning + x.earning }),
-    { orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 });
+  const tot = totalSummary(rows);
   const ready = !!q.data && !!money;
   const cell = "px-4 py-3 text-right whitespace-nowrap";
 

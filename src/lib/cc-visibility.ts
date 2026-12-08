@@ -29,3 +29,9 @@ export function ccCategoryService(slug?: string | null): string {
   if (slug === "courier-delivery" || slug === "bulk-delivery") return "courier";
   return "clean";
 }
+
+export type SummaryAmounts = { orders: number; cancelled: number; gross: number; discount: number; refund: number; net: number; earning: number };
+/** All services go into totals, regardless of which rows the screen shows. */
+export function totalSummary(rows: readonly SummaryAmounts[]): SummaryAmounts {
+  return rows.reduce((t, x) => ({ orders: t.orders + x.orders, cancelled: t.cancelled + x.cancelled, gross: t.gross + x.gross, discount: t.discount + x.discount, refund: t.refund + x.refund, net: t.net + x.net, earning: t.earning + x.earning }), { orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 });
+}

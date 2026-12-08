@@ -87,7 +87,7 @@ export function ExpertsPage({
   const [moreOpen, setMoreOpen] = useState(false);
   const [page, setPage] = useUrlState<number>("page", 1);
   const [pageSize, setPageSize] = useUrlState<number>("size", 25);
-  const effSkill = skill ?? (skillF || undefined);
+  const effSkill = skill ?? (skillF && ccVisibility.isVisible(skillF) ? skillF : undefined);
   const [statusF, setStatusF] = useUrlState<string>("status", skill ? "active" : "");
   const [addOpen, setAddOpen] = useState(false);
   const [view, setView] = useUrlState<string>("view", "experts");
@@ -303,7 +303,7 @@ export function ExpertsPage({
           />
         </div>
         {!skill && (
-          <Filter label="Skill" value={skillF} onChange={(v) => setSkillF(v as typeof skillF)}>
+          <Filter label="Skill" value={ccVisibility.isVisible(skillF) ? skillF : ""} onChange={(v) => setSkillF(v as typeof skillF)}>
             <option value="">All skills</option>
             {ccVisibility.isVisible("maid") && <option value="maid">Maid</option>}
             {ccVisibility.isVisible("wash") && <option value="wash">Washer</option>}

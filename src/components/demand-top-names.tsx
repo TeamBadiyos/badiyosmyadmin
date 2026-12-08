@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { exportPhone, knownRole } from "@/lib/export-guard";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +23,7 @@ function exportCsv(rows: TopName[]) {
 }
 
 export function DemandTopNames() {
+  const ccVisibility = useCCVisibility();
   const fn = useServerFn(getDemandTopNames);
   const { data, isLoading, isError } = useQuery({ queryKey: ["waitlist", "top-names"], queryFn: () => fn() });
   const [city, setCity] = useState("");
@@ -30,7 +32,7 @@ export function DemandTopNames() {
   const all = data ?? [];
   const cities = useMemo(() => [...new Set(all.map((r) => r.city))].sort(), [all]);
   const services = useMemo(() => [...new Set(all.map((r) => r.service))].sort(), [all]);
-  const rows = all.filter((r) => (!city || r.city === city) && (!service || r.service === service));
+  const rows = all.filter((r) => (!city || r.city === city) && (!service || !ccVisibility.isVisible(service) || r.service === service));
 
   return (
     <div className="space-y-4">
@@ -42,9 +44,9 @@ export function DemandTopNames() {
           </select>
         </FilterField>
         <FilterField label="Service">
-          <select value={service} onChange={(e) => setService(e.target.value)} className={filterSelectCls}>
+          <select value={ccVisibility.isVisible(service) ? service : ""} onChange={(e) => setService(e.target.value)} className={filterSelectCls}>
             <option value="">All services</option>
-            {services.map((s) => <option key={s} value={s}>{DEMAND_LABEL[s] ?? s}</option>)}
+            {services.filter(ccVisibility.isVisible).map((s) => <option key={s} value={s}>{DEMAND_LABEL[s] ?? s}</option>)}
           </select>
         </FilterField>
         <button onClick={() => exportCsv(rows)} disabled={!rows.length}

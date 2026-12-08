@@ -42,6 +42,7 @@
 - [x] Board cards: instant bookings show "Now"; Done-today cards show amount only (on the way / arrived shown only while in progress).
 - [x] Live Ops redesign: Support two-pane chat (ticks, unread, notes, quick replies, assign), SOS chips, Suggestions list-first + More filters, badge, Business trips on Dashboard, Dispatch Alerts → Settings.
 
-- [ ] Add independent Command Center visibility to existing service flags and common settings; keep Customer App statuses unchanged.
-- [ ] Apply operational menus, dashboard/team/Live Ops and service-selector filtering; preserve all money, finance and reports.
-- [ ] Verify independent saves, audited access, zero-row summary rules and available browser behavior.
+- [x] Add independent Command Center visibility to existing service flags and common settings; keep Customer App statuses unchanged.
+- [x] Apply operational menus, dashboard/team/Live Ops and service-selector filtering; preserve all money, finance and reports.
+- [x] Verify independent saves, audited access, zero-row summary rules, full-service totals and available preview sign-in gate; rollback-only SQL checks passed.
+- [ ] Verify signed-in visibility controls, operational filtering and money rows in the browser; blocked by unavailable staff session for user-managed Supabase.

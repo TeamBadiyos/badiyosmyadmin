@@ -50,13 +50,13 @@ export function WaitlistPage({ role }: { role: StaffRole | null }) {
   const cities = useMemo(() => {
     return (data?.cities ?? [])
       .map((c) => {
-        const rows = c.rows.filter((r) => (!service || r.services.includes(service)) && (!source || r.source === source));
+        const rows = c.rows.filter((r) => (!service || !ccVisibility.isVisible(service) || r.services.includes(service)) && (!source || r.source === source));
         const services: Record<string, number> = {};
         for (const r of rows) for (const s of r.services) services[s] = (services[s] ?? 0) + 1;
         return { ...c, rows, services, total: rows.length, waiting: rows.filter((r) => !r.notified).length, notified: rows.filter((r) => r.notified).length };
       })
       .filter((c) => c.total > 0);
-  }, [data, service, source]);
+  }, [data, service, source, ccVisibility.isVisible]);
   const allRows = cities.flatMap((c) => c.rows);
 
   if (!canView) return <p className="text-[14px] text-muted-foreground">You do not have access to Demand.</p>;
@@ -91,7 +91,7 @@ export function WaitlistPage({ role }: { role: StaffRole | null }) {
 
       <FilterBar count={<span className="text-[13px] text-muted-foreground">{countLabel(cities.length, "city")}</span>}>
         <FilterField label="Service">
-          <select value={service} onChange={(e) => setService(e.target.value)} className={filterSelectCls}>
+          <select value={ccVisibility.isVisible(service) ? service : ""} onChange={(e) => setService(e.target.value)} className={filterSelectCls}>
             <option value="">All services</option>
             {["maid", "clean_auto", "grocery", "food", "parcel", "website"].filter(s => ccVisibility.isVisible(s)).map((s) => <option key={s} value={s}>{DEMAND_LABEL[s]}</option>)}
           </select>

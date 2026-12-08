@@ -353,6 +353,10 @@ function CreateDialog({
   const ccVisibility = useCCVisibility();
   const create = useServerFn(createTrainingOrder);
   const [optionId, setOptionId] = useState("");
+  useEffect(() => {
+    const selected = setup.options.find(o => o.id === optionId);
+    if (selected && !ccVisibility.isVisible(selected.serviceKey ?? "clean")) setOptionId("");
+  }, [optionId, setup.options, ccVisibility.isVisible]);
   const [date, setDate] = useState(todayIso());
   const [slot, setSlot] = useState("");
   const [address, setAddress] = useState<TrainingAddress>(setup.address);

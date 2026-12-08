@@ -97,7 +97,7 @@ export function BannersPage() {
 
   const cities = q.data?.cities ?? [];
   const cityName = (id: string | null) => (id ? cities.find((c) => c.id === id)?.city ?? cities.find((c) => c.id === id)?.name ?? "—" : "All cities");
-  const rows = (q.data?.banners ?? []).filter((b) => tab === "any" || b.app_tab === tab);
+  const rows = (q.data?.banners ?? []).filter((b) => tab === "any" || !ccVisibility.isVisible(tab === "clean" ? "clean_parent" : tab) || b.app_tab === tab);
 
   async function upload(file: File) {
     if (file.size > 10 * 1024 * 1024) return toast.error("Max 10 MB");
@@ -125,7 +125,7 @@ export function BannersPage() {
     <div className="space-y-4">
       <FilterBar count={countLabel(rows.length, "banner")}>
         <FilterField label="App tab">
-          <select className={filterSelectCls} value={tab} onChange={(e) => setTab(e.target.value)}>
+          <select className={filterSelectCls} value={ccVisibility.isVisible(tab === "clean" ? "clean_parent" : tab) ? tab : "any"} onChange={(e) => setTab(e.target.value)}>
             <option value="any">All app tabs</option>
             {BANNER_TABS.filter(t => ccVisibility.isVisible(t === "clean" ? "clean_parent" : t)).map((t) => <option key={t} value={t}>{TAB_LABEL[t]}</option>)}
           </select>

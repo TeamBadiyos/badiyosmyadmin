@@ -137,6 +137,9 @@ export function BookingsPage({
   });
 
   const canSeeCourier = ccVisibility.isVisible("courier") && (role === "super_admin" || role === "ops_manager");
+  useEffect(() => {
+    if ((orderType === "courier" && !canSeeCourier) || (orderType === "service" && !ccVisibility.isVisible("clean_parent"))) setOrderType("all");
+  }, [orderType, canSeeCourier, ccVisibility.isVisible]);
   const { data: courierAll } = useQuery({
     queryKey: ["bookings", "courier-list"],
     queryFn: () => fetchCourier({ data: { status: null, search: null } }),
