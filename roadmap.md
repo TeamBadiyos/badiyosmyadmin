@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Reuse shared service statuses for global one-click visibility and Rewards contest OFF; verify customer read-only access and preserve all data.
 - [x] Merge Lucky Draw offline reference entries into Enrolments with search/sort/CSV, blank Type and audited editing; verified 2,112 enrolled / 2,282 entries and rollback-only edit/History/access/account/reward/winner isolation. Signed-in screen verification unavailable because external Supabase cannot mint a browser session; no new security warnings, existing findings unchanged.
 - [x] Separate leaderboard/Lucky Draw eligibility; add publish-issued personal free-hour coupons, replacement safety, offline claims, confirmed notification tracking and History.
 - [x] Verify coupon/winner rules with two rolled-back SQL suites and four frontend tests, including post-discount GST/travel, single notification queue, simulated confirmation and owner/staff isolation. No test coupons, devices or money persist.
