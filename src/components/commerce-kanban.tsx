@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { RefundChoice, type RefundMode } from "@/components/refund-choice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -380,17 +381,19 @@ export function OrderSheet({
 }
 
 export function CommerceKanban({ segmentId, service = null }: { segmentId: string | null; service?: "store" | "food" | null }) {
+  const ccVisibility = useCCVisibility();
   const queryClient = useQueryClient();
   const fetchPipeline = useServerFn(listCommercePipeline);
 
   const [training, setTraining] = useState(false);
-  const { data, isLoading, isError, error } = useQuery({
+  const { data: rawData, isLoading, isError, error } = useQuery({
     queryKey: ["commerce", "board", segmentId, service, training],
     queryFn: () => fetchPipeline({ data: { segmentId, training, service } }),
     refetchInterval: 30_000,
     refetchOnWindowFocus: false,
   });
 
+  const data = useMemo(() => rawData ? { ...rawData, orders: rawData.orders.filter(o => ccVisibility.isVisible(o.serviceType ?? service ?? "store")) } : undefined, [rawData, service, ccVisibility.isVisible]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 30_000);

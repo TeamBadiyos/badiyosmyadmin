@@ -82,7 +82,7 @@ export const deleteBanner = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export type LinkOption = { type: "service" | "store" | "coupon" | "lucky_draw"; id: string; name: string; sub?: string; zone_id?: string | null };
+export type LinkOption = { type: "service" | "store" | "coupon" | "lucky_draw"; id: string; name: string; sub?: string; zone_id?: string | null; serviceKey?: string };
 
 export const SERVICE_LINK_OPTIONS: LinkOption[] = [
   { type: "service", id: "maid", name: "Clean Home" },
@@ -105,7 +105,7 @@ export const listBannerLinkOptions = createServerFn({ method: "GET" })
     ]);
     const opts: LinkOption[] = [...SERVICE_LINK_OPTIONS];
     for (const r of (m.data ?? []) as Array<{ id: string; store_name: string | null; zone_id: string | null; service_type: string | null; status: string | null }>)
-      opts.push({ type: "store", id: r.id, name: r.store_name ?? "Unnamed", sub: `${r.service_type === "food" ? "Restaurant" : "Store"}${r.status && r.status !== "active" ? ` · ${r.status}` : ""}`, zone_id: r.zone_id });
+      opts.push({ type: "store", serviceKey: r.service_type === "food" ? "food" : "store", id: r.id, name: r.store_name ?? "Unnamed", sub: `${r.service_type === "food" ? "Restaurant" : "Store"}${r.status && r.status !== "active" ? ` · ${r.status}` : ""}`, zone_id: r.zone_id });
     for (const r of (c.data ?? []) as Array<{ id: string; code: string; title: string | null; valid_until: string | null }>)
       if (!r.valid_until || r.valid_until >= now) opts.push({ type: "coupon", id: r.code, name: r.code, sub: r.title ?? undefined });
     for (const r of (l.data ?? []) as Array<{ id: string; title: string; end_at: string | null; is_active: boolean }>)

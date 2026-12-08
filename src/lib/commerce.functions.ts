@@ -16,6 +16,7 @@ const maskPhone = (p: string | null | undefined, role: string) =>
   !p ? null : role === "finance" || role === "area_partner" ? `••••••${String(p).replace(/\D/g, "").slice(-4)}` : p;
 
 export type CommerceOrder = {
+  serviceType?: "store" | "food";
   id: string;
   customerPhone: string | null;
   phoneMasked: boolean;
@@ -215,6 +216,7 @@ export const listCommercePipeline = createServerFn({ method: "GET" })
         alerts.push("pickup_delayed");
 
       return {
+        serviceType: isFood.has(r.merchant_id) ? "food" : "store",
         id: r.id,
         orderNumber: r.order_number ?? "",
         status: r.status as CommerceStatus,

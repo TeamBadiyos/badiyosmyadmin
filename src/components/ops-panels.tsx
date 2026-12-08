@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -21,18 +22,19 @@ function hhmm(t: string | null | undefined) {
 
 /* -------- Live Ops: Store & Food live board -------- */
 export function StoreFoodLiveBoard() {
+  const ccVisibility = useCCVisibility();
   const [svc, setSvc] = useState<"all" | "store" | "food">("all");
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {(["all", "store", "food"] as const).map((k) => (
+        {(["all", "store", "food"] as const).filter(k => k === "all" || ccVisibility.isVisible(k)).map((k) => (
           <button key={k} type="button" onClick={() => setSvc(k)}
             className={`rounded-[10px] px-3.5 py-2 text-[12px] font-semibold ${svc === k ? "bg-primary text-primary-foreground" : "border border-border text-foreground hover:bg-muted"}`}>
             {k === "all" ? "All" : k === "store" ? "Store" : "Food"}
           </button>
         ))}
       </div>
-      <CommerceKanban key={svc} segmentId={null} service={svc === "all" ? null : svc} />
+      <CommerceKanban key={svc} segmentId={null} service={svc === "all" || !ccVisibility.isVisible(svc) ? null : svc} />
     </div>
   );
 }

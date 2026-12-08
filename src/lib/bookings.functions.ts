@@ -1,3 +1,4 @@
+import { ccCategoryService } from "@/lib/cc-visibility";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { loadStaffScope } from "@/lib/zone-scope";
@@ -75,6 +76,7 @@ export type ListBookingsInput = {
   pageSize?: number;
   includeDeleted?: boolean;
   search?: string | null; // customer / expert name or phone
+  visibleGroups?: string[];
   cleanKind?: "maid" | "wash" | "solar" | null;
   rating?: string | null; // "low" (1–3★) or "1".."5"
 };
@@ -166,6 +168,15 @@ export const listBookings = createServerFn({ method: "POST" })
       }
     }
 
+    // Presentation-only exclusions happen before pagination, never in finance/report readers.
+    if (data.visibleGroups) {
+      if (!data.visibleGroups.length) return { rows: [], total: 0, page, pageSize };
+      const { data: categories, error: categoryError } = await context.supabase.from("service_categories").select("id,slug");
+      if (categoryError) throw new Error(categoryError.message);
+      const excluded = (categories ?? []).filter(c => !data.visibleGroups!.includes(ccCategoryService(c.slug))).map(c => c.id);
+      if (excluded.length) q = data.visibleGroups.includes("clean") ? q.or(`service_category_id.is.null,service_category_id.not.in.(${excluded.join(",")})`) : q.not("service_category_id", "in", `(${excluded.join(",")})`);
+      else if (!data.visibleGroups.includes("clean")) q = q.not("service_category_id", "is", null);
+    }
     // Search by customer or expert name / phone: resolve matching ids first,
     // then filter bookings on user_id / assigned_expert_id.
     const search = (data.search ?? "").trim();

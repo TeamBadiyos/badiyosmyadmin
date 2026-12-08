@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { ExpertRatingPill } from "@/components/expert-rating";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -190,6 +191,7 @@ export function PipelineKanban({
   /** Dashboard mode: merges Store/Food orders in, adds service chips, Live/Training and coloured strips. */
   unified?: boolean;
 }) {
+  const ccVisibility = useCCVisibility();
   const [training, setTraining] = useState(false);
   const [svcFilter, setSvcFilter] = useState<BoardService | "all">("all");
   const fetchCommerce = useServerFn(listCommercePipeline);
@@ -204,10 +206,11 @@ export function PipelineKanban({
     queryFn: () => fetchCommerce({ data: { segmentId: null, training, service: "food" } }),
     enabled: canSeeCommerce, refetchInterval: 30_000, refetchOnWindowFocus: false,
   });
-  const commerceAll = useMemo(() => [
+  const rawCommerceAll = useMemo(() => [
     ...((storeQ.data?.orders ?? []) as CommerceOrder[]).map((o) => ({ o, svc: "store" as const })),
     ...((foodQ.data?.orders ?? []) as CommerceOrder[]).map((o) => ({ o, svc: "food" as const })),
   ], [storeQ.data, foodQ.data]);
+  const commerceAll = useMemo(() => rawCommerceAll.filter(x => ccVisibility.isVisible(x.svc)), [rawCommerceAll, ccVisibility.isVisible]);
   const commerceManage = !!(storeQ.data?.canManage || foodQ.data?.canManage);
   const [openCommerceId, setOpenCommerceId] = useState<string | null>(null);
   const openCommerce = commerceAll.find((x) => x.o.id === openCommerceId)?.o ?? null;
@@ -220,7 +223,7 @@ export function PipelineKanban({
   const [openId, setOpenId] = useState<string | null>(null);
   const [openCourier, setOpenCourier] = useState<CourierOrderRow | null>(null);
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data: rawData, isLoading, isError, error } = useQuery({
     queryKey: ["pipeline", "board", segmentId, training],
     queryFn: () => fetchPipeline({ data: { segmentId, training } }),
     refetchInterval: 60_000,
@@ -228,7 +231,7 @@ export function PipelineKanban({
   });
 
   const canSeeCourier = role === "super_admin" || role === "ops_manager";
-  const { data: courierData } = useQuery({
+  const { data: rawCourierData } = useQuery({
     queryKey: ["pipeline", "courier"],
     queryFn: () => fetchCourier({ data: { status: null, search: null } }),
     enabled: canSeeCourier,
@@ -237,6 +240,8 @@ export function PipelineKanban({
   });
 
 
+  const data = useMemo(() => rawData?.filter(b => ccVisibility.isVisible(b.serviceGroup ?? "maid")), [rawData, ccVisibility.isVisible]);
+  const courierData = useMemo(() => ccVisibility.isVisible("parcel") ? rawCourierData : [], [rawCourierData, ccVisibility.isVisible]);
   const dispatchConfigQuery = useQuery({
     queryKey: ["dispatch-config"],
     queryFn: () => fetchDispatchConfig(),
@@ -502,14 +507,14 @@ export function PipelineKanban({
   }, [data, courierData, commerceAll]);
 
   if (unified) {
-    const show = (svc: BoardService) => svcFilter === "all" || svcFilter === svc;
+    const show = (svc: BoardService) => ccVisibility.isVisible(svc) && (svcFilter === "all" || !ccVisibility.isVisible(svcFilter) || svcFilter === svc);
     const bizIds = new Set((bizTrips ?? []).map((t) => t.courier_order_id));
     const showBiz = !training && show("parcel");
     const bizCount = showBiz ? bizIds.size : 0;
     return (
       <section className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          {(["all", "maid", "wash", "solar", "store", "food", "parcel"] as const).map((k) => (
+          {(["all", "maid", "wash", "solar", "store", "food", "parcel"] as const).filter(k => k === "all" || ccVisibility.isVisible(k)).map((k) => (
             <button key={k} type="button" onClick={() => setSvcFilter(k)}
               className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[12px] font-bold ${svcFilter === k ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border text-foreground"}`}>
               {k !== "all" && <span className={`h-2 w-2 rounded-full ${SERVICE_META[k].dot}`} />}

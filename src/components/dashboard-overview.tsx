@@ -1,3 +1,5 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
+import { showSummaryRow } from "@/lib/cc-visibility";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -72,6 +74,7 @@ function Th({ label, right = true }: { label: string; right?: boolean }) {
 }
 
 export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null; onNavigate: (key: string) => void }) {
+  const ccVisibility = useCCVisibility();
   const [range, setRange] = useState<Range>("today");
   const [panel, setPanel] = useState<{ group: TeamKey; busy: boolean } | null>(null);
   const [drill, setDrill] = useState<{ service: string; metric: string; title: string; value: string } | null>(null);
@@ -120,7 +123,7 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
       <PipelineKanban role={role} unified />
 
       <div className="grid grid-cols-3 lg:grid-cols-6 gap-3">
-        {TEAM.flatMap((t) => [false, true].map((busy) => (
+        {TEAM.filter(t => ccVisibility.isVisible(t.key === "washer" ? "wash" : t.key)).flatMap((t) => [false, true].map((busy) => (
           <button key={t.key + busy} type="button" onClick={() => setPanel({ group: t.key, busy })}
             className="rounded-[14px] border border-border bg-card px-4 py-3 text-left hover:border-primary/60">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap">{busy ? "Busy" : "Free"} {t.label}</p>
@@ -147,7 +150,7 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
               </tr>
             </thead>
             <tbody>
-              {rows.map((x) => (
+              {rows.filter(x => showSummaryRow(ccVisibility.isVisible(x.r.key), { ...d?.services?.[x.r.key], orders: x.orders, cancelled: x.cancelled, gross: x.gross, discount: x.discount, refund: x.refund, net: x.net, earning: x.earning, delivery_failure_refunds: money?.[x.r.key]?.delivery_failure_refunds }, ready)).map((x) => (
                 <tr key={x.r.key} className="border-b border-border hover:bg-muted/40">
                   <td className="px-4 py-3 font-semibold whitespace-nowrap cursor-pointer hover:underline" onClick={() => onNavigate(x.r.nav)}>
                     <span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${SERVICE_META[x.r.key].dot}`} />{SERVICE_META[x.r.key].label}</span>

@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { TrainingExpertPicker } from "@/components/training-expert-picker";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/date-input";
@@ -345,10 +346,11 @@ function CreateDialog({
   onClose,
   onCreated,
 }: {
-  setup: { address: TrainingAddress; options: { id: string; label: string }[]; experts: { id: string; name: string }[] };
+  setup: { address: TrainingAddress; options: { id: string; label: string; serviceKey?: string }[]; experts: { id: string; name: string }[] };
   onClose: () => void;
   onCreated: (r: { bookingId: string | null; startOtp: string | null; endOtp: string | null }) => void;
 }) {
+  const ccVisibility = useCCVisibility();
   const create = useServerFn(createTrainingOrder);
   const [optionId, setOptionId] = useState("");
   const [date, setDate] = useState(todayIso());
@@ -375,7 +377,7 @@ function CreateDialog({
         <span className={labelCls}>Service</span>
         <select className={inputCls} value={optionId} onChange={(e) => setOptionId(e.target.value)}>
           <option value="">Choose a service</option>
-          {setup.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          {setup.options.filter(o => ccVisibility.isVisible(o.serviceKey ?? "clean")).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </select>
       </label>
       <div className="grid grid-cols-2 gap-2">

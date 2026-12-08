@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { CityName, useShowCity } from "@/lib/city-scope";
 import { DateInput } from "@/components/date-input";
 import { ExpertRatingPill } from "@/components/expert-rating";
@@ -74,6 +75,8 @@ export function BookingsPage({
   onSelect?: (bookingId: string) => void;
   initialFilters?: BookingsInitialFilters;
 }) {
+  const ccVisibility = useCCVisibility();
+  const visibleGroups = ["clean", "wash", "solar"].filter(ccVisibility.isVisible);
   const [status, setStatus] = useState<string>(initialFilters?.status ?? "");
   const [rating, setRating] = useState<string>("");
   const [zoneId, setZoneId] = useState<string>("");
@@ -120,9 +123,10 @@ export function BookingsPage({
       includeDeleted: includeDeleted && role === "super_admin",
       search: search || null,
       cleanKind,
+      visibleGroups,
       rating: rating || null,
     };
-  }, [status, zoneId, from, to, page, includeDeleted, role, search, cleanKind, rating]);
+  }, [status, zoneId, from, to, page, includeDeleted, role, search, cleanKind, rating, ccVisibility.isVisible]);
 
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({
@@ -132,7 +136,7 @@ export function BookingsPage({
     enabled: orderType !== "courier",
   });
 
-  const canSeeCourier = role === "super_admin" || role === "ops_manager";
+  const canSeeCourier = ccVisibility.isVisible("courier") && (role === "super_admin" || role === "ops_manager");
   const { data: courierAll } = useQuery({
     queryKey: ["bookings", "courier-list"],
     queryFn: () => fetchCourier({ data: { status: null, search: null } }),
@@ -274,7 +278,7 @@ export function BookingsPage({
               className="h-10 px-3 rounded-[12px] border border-border bg-card text-[13px] min-w-[150px]"
             >
               <option value="all">All orders</option>
-              <option value="service">Services only</option>
+              {ccVisibility.isVisible("clean_parent") && <option value="service">Services only</option>}
               <option value="courier">Parcel delivery only</option>
             </select>
           </div>

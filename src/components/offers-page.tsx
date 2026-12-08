@@ -1,3 +1,5 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
+import { ccCategoryService } from "@/lib/cc-visibility";
 import { CityName, useShowCity } from "@/lib/city-scope";
 import { formatPhone } from "@/lib/phone";
 import { WhatsAppComposeModal, WhatsAppDrawer, useWaBroadcasts } from "@/components/whatsapp-broadcast-tab";
@@ -495,6 +497,7 @@ export function CouponsTab({ canWrite }: { canWrite: boolean }) {
 }
 
 function CouponModal({ coupon, onClose }: { coupon: CouponRow | null; onClose: () => void }) {
+  const ccVisibility = useCCVisibility();
   const qc = useQueryClient();
   const save = useServerFn(saveCoupon);
   const [form, setForm] = useState({
@@ -517,15 +520,17 @@ function CouponModal({ coupon, onClose }: { coupon: CouponRow | null; onClose: (
     free_price_option_id: coupon?.free_price_option_id ?? "",
   });
   const fetchFree = useServerFn(listFreeServiceOptions);
-  const { data: freeOptions = [] } = useQuery({
+  const { data: allFreeOptions = [] } = useQuery({
     queryKey: ["offers", "free-service-options"],
     queryFn: () => fetchFree(),
   });
+  const freeOptions = allFreeOptions.filter(o => ccVisibility.isVisible(o.serviceKey ?? "clean"));
   const [savedId, setSavedId] = useState<string | null>(coupon?.id ?? null);
   const [categoryIds, setCategoryIds] = useState<string[]>(
     coupon?.applicable_category_ids ?? [],
   );
-  const { data: categories = [] } = useOfferCategories();
+  const { data: allCategories = [] } = useOfferCategories();
+  const categories = allCategories.filter(c => ccVisibility.isVisible(ccCategoryService(c.slug)));
 
   const toggleCategory = (id: string) =>
     setCategoryIds((prev) =>
@@ -1913,6 +1918,7 @@ const DEEP_LINK_TABS: { value: string; label: string }[] = [
 ];
 
 function DeepLinkPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const ccVisibility = useCCVisibility();
   const fetchList = useServerFn(listCoupons);
   const fetchStores = useServerFn(listCampaignStores);
   const { data: coupons = [] } = useQuery({
@@ -1940,13 +1946,13 @@ function DeepLinkPicker({ value, onChange }: { value: string; onChange: (v: stri
           else onChange(v);
         }}
       >
-        {DEEP_LINK_TABS.map((t) => (
+        {DEEP_LINK_TABS.filter(t => ccVisibility.isVisible(t.value)).map((t) => (
           <option key={t.value} value={t.value}>
             {t.label}
           </option>
         ))}
         <option value="__offer">Specific offer / coupon</option>
-        <option value="__store">Specific store</option>
+        {(ccVisibility.isVisible("store") || ccVisibility.isVisible("food")) && <option value="__store">Specific store</option>}
         <option value="__custom">Custom link</option>
       </select>
       {mode === "__store" && (
@@ -1956,7 +1962,7 @@ function DeepLinkPicker({ value, onChange }: { value: string; onChange: (v: stri
           onChange={(e) => onChange(`store:${e.target.value}`)}
         >
           <option value="">Select store…</option>
-          {stores.map((s) => (
+          {stores.filter(s => ccVisibility.isVisible(s.service_type === "food" ? "food" : "store")).map((s) => (
             <option key={s.id} value={s.id}>
               {s.store_name}
               {s.service_type ? ` (${s.service_type})` : ""}

@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -21,8 +22,9 @@ const LINK_LABEL: Record<string, string> = { none: "None", service: "Service", s
 const PICK_HINT: Record<string, string> = { service: "Pick a service", store: "Pick a store or restaurant", coupon: "Pick an active coupon", lucky_draw: "Pick a Lucky Draw campaign" };
 
 function LinkPicker({ type, value, cityId, options, onChange }: { type: string; value: string | null; cityId: string | null; options: LinkOption[]; onChange: (v: string | null) => void }) {
+  const ccVisibility = useCCVisibility();
   const [open, setOpen] = useState(false);
-  const items = options.filter((o) => o.type === type && (type !== "store" || !cityId || o.zone_id === cityId));
+  const items = options.filter((o) => o.type === type && ccVisibility.isVisible(o.type === "service" ? o.id : o.serviceKey ?? "all") && (type !== "store" || !cityId || o.zone_id === cityId));
   const chosen = options.find((o) => o.type === type && o.id === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -66,6 +68,7 @@ function status(b: Banner) {
 }
 
 export function BannersPage() {
+  const ccVisibility = useCCVisibility();
   const qc = useQueryClient();
   const list = useServerFn(listBanners);
   const save = useServerFn(saveBanner);
@@ -124,7 +127,7 @@ export function BannersPage() {
         <FilterField label="App tab">
           <select className={filterSelectCls} value={tab} onChange={(e) => setTab(e.target.value)}>
             <option value="any">All app tabs</option>
-            {BANNER_TABS.map((t) => <option key={t} value={t}>{TAB_LABEL[t]}</option>)}
+            {BANNER_TABS.filter(t => ccVisibility.isVisible(t === "clean" ? "clean_parent" : t)).map((t) => <option key={t} value={t}>{TAB_LABEL[t]}</option>)}
           </select>
         </FilterField>
         <Button onClick={() => setEdit({ ...empty })} className="self-end"><Plus className="h-4 w-4 mr-1" />New banner</Button>
@@ -187,7 +190,7 @@ export function BannersPage() {
               </FilterField>
               <FilterField label="App tab">
                 <select className={filterSelectCls} value={edit.app_tab} onChange={(e) => setEdit({ ...edit, app_tab: e.target.value as Banner["app_tab"] })}>
-                  {BANNER_TABS.map((t) => <option key={t} value={t}>{TAB_LABEL[t]}</option>)}
+                  {BANNER_TABS.filter(t => ccVisibility.isVisible(t === "clean" ? "clean_parent" : t)).map((t) => <option key={t} value={t}>{TAB_LABEL[t]}</option>)}
                 </select>
               </FilterField>
               <FilterField label="Link to">

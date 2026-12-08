@@ -1,3 +1,4 @@
+import { ccCategoryService } from "@/lib/cc-visibility";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -93,7 +94,7 @@ export const getTrainingSetup = createServerFn({ method: "GET" })
       db.from("ops_settings").select("value").eq("key", "training_address").maybeSingle(),
       db
         .from("service_price_options")
-        .select("id, label, is_active, services(name)")
+        .select("id, label, is_active, services(name,service_categories(slug))")
         .eq("is_active", true)
         .order("display_order", { ascending: true }),
       db.from("experts").select("id, name, phone").eq("mode", "TRAINING").eq("status", "active").order("name"),
@@ -127,6 +128,7 @@ export const getTrainingSetup = createServerFn({ method: "GET" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const options = ((optRes.data ?? []) as any[]).map((o) => ({
       id: o.id as string,
+      serviceKey: ccCategoryService(o.services?.service_categories?.slug),
       label: `${o.services?.name ? `${o.services.name} · ` : ""}${o.label}`,
     }));
     const experts = ((expRes.data ?? []) as { id: string; name: string; phone: string | null }[]).map(

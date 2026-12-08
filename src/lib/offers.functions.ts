@@ -1,3 +1,4 @@
+import { ccCategoryService } from "@/lib/cc-visibility";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -74,7 +75,7 @@ export type CouponRow = {
   targeted_count: number;
 };
 
-export type OfferCategory = { id: string; name: string };
+export type OfferCategory = { id: string; name: string; slug?: string };
 
 export const listOfferCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -82,7 +83,7 @@ export const listOfferCategories = createServerFn({ method: "GET" })
     await requireOffersStaff(context.supabase, context.userId);
     const { data, error } = await context.supabase
       .from("service_categories")
-      .select("id, name")
+      .select("id, name, slug")
       .order("name", { ascending: true });
     if (error) throw new Error(error.message);
     return (data ?? []) as OfferCategory[];
@@ -832,7 +833,7 @@ export const searchCampaignCustomers = createServerFn({ method: "GET" })
     }));
   });
 
-export type FreeServiceOption = { id: string; label: string; service: string; price: number };
+export type FreeServiceOption = { id: string; label: string; service: string; price: number; serviceKey?: string };
 
 /** Services a "Free service" coupon can give (e.g. Bike Wash). */
 export const listFreeServiceOptions = createServerFn({ method: "GET" })
@@ -841,7 +842,7 @@ export const listFreeServiceOptions = createServerFn({ method: "GET" })
     await requireOffersStaff(context.supabase, context.userId);
     const { data, error } = await context.supabase
       .from("service_price_options")
-      .select("id, label, customer_price, is_active, services(name)")
+      .select("id, label, customer_price, is_active, services(name,service_categories(slug))")
       .eq("is_active", true)
       .order("display_order");
     if (error) throw new Error(error.message);
@@ -850,6 +851,7 @@ export const listFreeServiceOptions = createServerFn({ method: "GET" })
       id: o.id,
       label: o.label,
       service: o.services?.name ?? "",
+      serviceKey: ccCategoryService(o.services?.service_categories?.slug),
       price: Number(o.customer_price ?? 0),
     }));
   });

@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { exportPhone, knownRole } from "@/lib/export-guard";
 import { formatPhone } from "@/lib/phone";
 import { useMemo, useState } from "react";
@@ -30,6 +31,7 @@ function csv(rows: DemandRow[]) {
 }
 
 export function WaitlistPage({ role }: { role: StaffRole | null }) {
+  const ccVisibility = useCCVisibility();
   const canView = role === null || role === "super_admin" || role === "ops_manager";
   const [service, setService] = useState("");
   const [view, setView] = useState<"requests" | "names">("requests");
@@ -91,7 +93,7 @@ export function WaitlistPage({ role }: { role: StaffRole | null }) {
         <FilterField label="Service">
           <select value={service} onChange={(e) => setService(e.target.value)} className={filterSelectCls}>
             <option value="">All services</option>
-            {["maid", "clean_auto", "grocery", "food", "parcel", "website"].map((s) => <option key={s} value={s}>{DEMAND_LABEL[s]}</option>)}
+            {["maid", "clean_auto", "grocery", "food", "parcel", "website"].filter(s => ccVisibility.isVisible(s)).map((s) => <option key={s} value={s}>{DEMAND_LABEL[s]}</option>)}
           </select>
         </FilterField>
         <FilterField label="Source">

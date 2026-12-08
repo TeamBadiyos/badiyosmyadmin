@@ -1,3 +1,4 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
 import { CityName, useShowCity } from "@/lib/city-scope";
 import { formatPhone } from "@/lib/phone";
 import { useUrlState } from "@/components/ui/data-table";
@@ -68,6 +69,7 @@ export function ExpertsPage({
   /** Team tab: only Experts with an approved maid (Home) or wash (Auto) skill. */
   skill?: "maid" | "wash" | "solar" | "rider";
 }) {
+  const ccVisibility = useCCVisibility();
   const canManage = role === "super_admin" || role === "ops_manager";
   const noDevFn = useServerFn(listExpertsWithoutDevice);
   const noDevQ = useQuery({ queryKey: ["experts-no-device"], queryFn: () => noDevFn(), staleTime: 60_000 });
@@ -303,10 +305,10 @@ export function ExpertsPage({
         {!skill && (
           <Filter label="Skill" value={skillF} onChange={(v) => setSkillF(v as typeof skillF)}>
             <option value="">All skills</option>
-            <option value="maid">Maid</option>
-            <option value="wash">Washer</option>
-            <option value="solar">Solar</option>
-            <option value="rider">Rider</option>
+            {ccVisibility.isVisible("maid") && <option value="maid">Maid</option>}
+            {ccVisibility.isVisible("wash") && <option value="wash">Washer</option>}
+            {ccVisibility.isVisible("solar") && <option value="solar">Solar</option>}
+            {ccVisibility.isVisible("rider") && <option value="rider">Rider</option>}
           </Filter>
         )}
         <Filter label="Status" value={statusF} onChange={setStatusF}>

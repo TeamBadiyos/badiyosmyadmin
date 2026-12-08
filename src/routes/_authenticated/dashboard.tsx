@@ -1,3 +1,5 @@
+import { useCCVisibility } from "@/lib/use-cc-visibility";
+import { ccNavService } from "@/lib/cc-visibility";
 import { SolarPricingPage, SolarSettingsPage } from "@/components/solar-settings";
 import { ProfileMenu } from "@/components/profile-menu";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -444,9 +446,10 @@ function Shell() {
   void alerts;
   const openTickets = liveOpsBadge;
 
+  const ccVisibility = useCCVisibility();
   const allowedKeys = role ? ROLE_ALLOWED[role] : NAV_ITEMS.map((n) => n.key);
 
-  const visibleItems = NAV_ITEMS.filter((n) => allowedKeys.includes(n.key));
+  const visibleItems = NAV_ITEMS.filter((n) => allowedKeys.includes(n.key) && (!ccNavService(n.key) || ccVisibility.isVisible(ccNavService(n.key)!)));
   // Sidebar is a fixed config: Dashboard + the 11 NAV_GROUPS. Nothing else is ever listed.
   void GROUPED_KEYS; void HIDDEN_KEYS;
   const topLevelItems = visibleItems.filter((n) => (SIDEBAR_TOP_KEYS as ReadonlyArray<string>).includes(n.key));
@@ -458,6 +461,10 @@ function Shell() {
     isActive: (g.keys as ReadonlyArray<string>).includes(active),
   })).filter((g) => g.items.length > 0);
 
+  useEffect(() => {
+    const service = ccNavService(active);
+    if (ccVisibility.data && service && !ccVisibility.isVisible(service)) setActive("dashboard");
+  }, [active, ccVisibility.data, ccVisibility.isVisible]);
   const activeGroup = groups.find((g) => g.items.some((i) => i.key === active)) ?? null;
 
   useEffect(() => {
