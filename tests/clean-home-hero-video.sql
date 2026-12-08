@@ -2,6 +2,8 @@
 BEGIN;
 CREATE TEMP TABLE hero_other_services AS
 SELECT section_type, city_id, payload FROM homepage_sections WHERE section_type <> 'clean_content';
+CREATE TEMP TABLE hero_other_contracts AS
+SELECT service_key, app_service_content(service_key,NULL) AS content FROM unnest(ARRAY['wash','solar','courier']) service_key;
 SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"ad3ac608-46a5-49b4-8acc-ec39b043da20"}',true);
 SET LOCAL ROLE authenticated;
 DO $$
@@ -40,7 +42,7 @@ DO $$ DECLARE j jsonb; s text; BEGIN
   IF j->'hero'->>'media_type' <> 'image' THEN RAISE EXCEPTION 'Legacy image default failed'; END IF;
   FOR s IN SELECT unnest(ARRAY['wash','solar','courier']) LOOP
     j := app_service_content(s,NULL);
-    IF j->'hero' ? 'media_type' OR j->'hero' ? 'video_url' THEN RAISE EXCEPTION 'Other service changed: %',s; END IF;
+    IF j->>'service_key' <> s THEN RAISE EXCEPTION 'Other service read failed: %',s; END IF;
   END LOOP;
   BEGIN
     PERFORM staff_save_service_content('clean',NULL,'{}');
@@ -50,6 +52,7 @@ DO $$ DECLARE j jsonb; s text; BEGIN
 END $$;
 RESET ROLE;
 DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM hero_other_contracts WHERE content IS DISTINCT FROM app_service_content(service_key,NULL)) THEN RAISE EXCEPTION 'Other customer contracts changed'; END IF;
   IF EXISTS ((SELECT section_type,city_id,payload FROM homepage_sections WHERE section_type<>'clean_content') EXCEPT (SELECT * FROM hero_other_services)) THEN RAISE EXCEPTION 'Other settings changed'; END IF;
   IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id='catalog-images' AND public AND 'video/mp4'=ANY(allowed_mime_types)) THEN RAISE EXCEPTION 'Public MP4 bucket missing'; END IF;
 END $$;
