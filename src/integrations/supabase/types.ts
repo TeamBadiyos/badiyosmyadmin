@@ -17842,14 +17842,24 @@ export type Database = {
         Args: { _key: string; _value: boolean }
         Returns: undefined
       }
-      staff_set_global_visibility: {
-        Args: {
-          _service_key?: string
-          _show_contest?: boolean
-          _status?: string
-        }
-        Returns: Json
-      }
+      staff_set_global_visibility:
+        | {
+            Args: {
+              _service_key?: string
+              _show_contest?: boolean
+              _status?: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _service_key?: string
+              _show_contest?: boolean
+              _staff_uid?: string
+              _status?: string
+            }
+            Returns: Json
+          }
       staff_set_homepage_section_active: {
         Args: { _active: boolean; _id: string }
         Returns: undefined
