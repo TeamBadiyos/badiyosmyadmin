@@ -9,8 +9,8 @@ export function ccServiceVisible(flags: CCServiceFlag[] | undefined, key: string
   const rows = flags.filter(f => f.service_key === canonical && (cityId === "all" || f.city_id === cityId));
   return rows.length === 0 ? !["clean", "wash", "solar", "store", "food", "courier"].includes(canonical) : rows.some(f => f.show_in_command_center);
 }
-export function showSummaryRow(visible: boolean, values: Record<string, number | null | undefined>, ready: boolean): boolean {
-  return visible || !ready || Object.values(values).some(v => Number(v ?? 0) !== 0);
+export function visibleSummaryRows<T extends { r: { key: string } }>(rows: readonly T[], isVisible: (key: string) => boolean): T[] {
+  return rows.filter(row => isVisible(row.r.key));
 }
 export function ccNavService(key: string): string | null {
   if (key.startsWith("maid-") || key === "clean-experts" || key === "clean-training") return "clean";
@@ -31,7 +31,7 @@ export function ccCategoryService(slug?: string | null): string {
 }
 
 export type SummaryAmounts = { orders: number; cancelled: number; gross: number; discount: number; refund: number; net: number; earning: number };
-/** All services go into totals, regardless of which rows the screen shows. */
+/** Sum the supplied rows; Dashboard Summary supplies only its visible rows. */
 export function totalSummary(rows: readonly SummaryAmounts[]): SummaryAmounts {
   return rows.reduce((t, x) => ({ orders: t.orders + x.orders, cancelled: t.cancelled + x.cancelled, gross: t.gross + x.gross, discount: t.discount + x.discount, refund: t.refund + x.refund, net: t.net + x.net, earning: t.earning + x.earning }), { orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 });
 }

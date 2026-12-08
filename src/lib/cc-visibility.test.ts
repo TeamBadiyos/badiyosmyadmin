@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ccServiceVisible, ccNavService, ccCategoryService, showSummaryRow, totalSummary, type CCServiceFlag } from "./cc-visibility";
+import { ccServiceVisible, ccNavService, ccCategoryService, visibleSummaryRows, totalSummary, type CCServiceFlag } from "./cc-visibility";
 const flags: CCServiceFlag[] = ["clean", "wash", "solar", "store", "food", "courier"].map(service_key => ({ service_key, city_id: "latur", show_in_command_center: service_key === "clean" }));
 describe("independent Command Center visibility", () => {
   it("keeps Maid and hides all five disabled services", () => {
@@ -30,25 +30,34 @@ describe("independent Command Center visibility", () => {
     for (const [nav, service] of [["maid-bookings", "clean"], ["clean-experts", "clean"], ["wash-settings", "wash"], ["solar-team", "solar"], ["store-orders", "store"], ["food-orders", "food"], ["courier-riders", "courier"]]) expect(ccNavService(nav!)).toBe(service);
     for (const nav of ["fin-refunds", "fin-overview", "reports", "services", "tax-settings"]) expect(ccNavService(nav)).toBeNull();
   });
-  it("hides a disabled summary row only after every value is known to be zero", () => {
-    expect(showSummaryRow(false, { orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 }, true)).toBe(false);
-    expect(showSummaryRow(true, { orders: 0 }, true)).toBe(true);
-    expect(showSummaryRow(false, { orders: 0 }, false)).toBe(true);
-  });
-  for (const metric of ["orders", "cancelled", "gross", "discount", "refund", "net", "earning"]) it(`keeps a hidden service with ${metric} activity, even below one rupee`, () => {
-    expect(showSummaryRow(false, { [metric]: 0.01 }, true)).toBe(true);
-  });
-  it("does not net away refund activity", () => {
-    expect(showSummaryRow(false, { gross: 100, refund: 100, net: 0 }, true)).toBe(true);
-  });
-  it("always totals visible and hidden services before row filtering", () => {
-    const rows = [
-      { orders: 2, cancelled: 0, gross: 200, discount: 10, refund: 0, net: 190, earning: 40 },
-      { orders: 0, cancelled: 1, gross: 0, discount: 0, refund: 25, net: -25, earning: -5 },
-      { orders: 1, cancelled: 0, gross: 50, discount: 0, refund: 0, net: 50, earning: 10 },
-    ];
-    expect(totalSummary(rows)).toEqual({ orders: 3, cancelled: 1, gross: 250, discount: 10, refund: 25, net: 215, earning: 45 });
-    expect(totalSummary(rows)).not.toEqual(totalSummary(rows.slice(0, 1)));
+  for (const period of ["Today", "Yesterday", "7 days", "30 days"]) {
+    it(`${period}: hides OFF services even with orders, refunds and money; retains ON zero rows`, () => {
+      const rows = [
+        { r: { key: "maid" }, orders: 2, cancelled: 0, gross: 200, discount: 10, refund: 0, net: 190, earning: 40 },
+        { r: { key: "wash" }, orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 },
+        { r: { key: "store" }, orders: 3, cancelled: 1, gross: 100, discount: 0, refund: 25, net: 75, earning: 15 },
+        { r: { key: "food" }, orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 },
+      ];
+      const shown = visibleSummaryRows(rows, key => ccServiceVisible(flags, key));
+      expect(shown.map(x => x.r.key)).toEqual(["maid"]);
+      expect(visibleSummaryRows(rows, () => true)).toHaveLength(4);
+      expect(rows).toHaveLength(4);
+    });
+    it(`${period}: Total includes only shown rows, never hidden refunds or earnings`, () => {
+      const rows = [
+        { r: { key: "maid" }, orders: 2, cancelled: 1, gross: 200, discount: 10, refund: 20, net: 170, earning: 40 },
+        { r: { key: "solar" }, orders: 1, cancelled: 0, gross: 50, discount: 0, refund: 0, net: 50, earning: 10 },
+        { r: { key: "store" }, orders: 0, cancelled: 1, gross: 0, discount: 0, refund: 25, net: -25, earning: -5 },
+      ];
+      const shown = visibleSummaryRows(rows, key => key === "maid" || key === "solar");
+      expect(totalSummary(shown)).toEqual({ orders: 3, cancelled: 1, gross: 250, discount: 10, refund: 20, net: 220, earning: 50 });
+    });
+  }
+  it("shows no rows while visibility is unavailable and totals zero when all services are OFF", () => {
+    const rows = [{ r: { key: "maid" }, orders: 2, cancelled: 0, gross: 200, discount: 0, refund: 0, net: 200, earning: 40 }];
+    const shown = visibleSummaryRows(rows, () => false);
+    expect(shown).toEqual([]);
+    expect(totalSummary(shown)).toEqual({ orders: 0, cancelled: 0, gross: 0, discount: 0, refund: 0, net: 0, earning: 0 });
   });
   it("classifies category slugs including duplicate Solar categories", () => {
     expect(ccCategoryService("solar-cleaning-i81b")).toBe("solar");

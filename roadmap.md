@@ -44,5 +44,7 @@
 
 - [x] Add independent Command Center visibility to existing service flags and common settings; keep Customer App statuses unchanged.
 - [x] Apply operational menus, dashboard/team/Live Ops and service-selector filtering; preserve all money, finance and reports.
-- [x] Verify independent saves, audited access, zero-row summary rules, full-service totals and available preview sign-in gate; rollback-only SQL checks passed.
-- [ ] Verify signed-in visibility controls, operational filtering and money rows in the browser; blocked by unavailable staff session for user-managed Supabase.
+- [x] Verify independent saves, audited access, independent visibility rules (Summary rules superseded below) and available preview sign-in gate; rollback-only SQL checks passed.
+- [ ] Verify signed-in visibility controls, operational filtering and Summary rows in the browser; blocked by unavailable staff session for user-managed Supabase.
+
+- [x] Change Dashboard Summary only: strict ON-only rows, visible-row totals and matching Total drill-down for all four periods; 72 tests passed, build OK. Finance/reports and stored data unchanged. Signed-in browser verification blocked by unavailable external Supabase staff session.

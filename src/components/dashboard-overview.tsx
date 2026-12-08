@@ -1,5 +1,5 @@
 import { useCCVisibility } from "@/lib/use-cc-visibility";
-import { showSummaryRow, totalSummary } from "@/lib/cc-visibility";
+import { visibleSummaryRows, totalSummary } from "@/lib/cc-visibility";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -113,9 +113,13 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
     const m = money?.[r.key];
     return { r, orders: Number(m?.orders ?? 0), cancelled: Number(v.cancelled ?? 0), gross: m?.gross ?? 0, discount: m?.discount ?? 0, refund: m?.refund ?? 0, net: m?.net ?? 0, earning: Number(m?.earning ?? 0) };
   });
-  const tot = totalSummary(rows);
+  const shownRows = visibleSummaryRows(rows, key => ccVisibility.data !== undefined && ccVisibility.isVisible(key));
+  const tot = totalSummary(shownRows);
   const ready = !!q.data && !!money;
-  const cell = "px-4 py-3 text-right whitespace-nowrap";
+  const drillRows = drill?.service === "all"
+    ? drillQ.data?.filter(row => shownRows.some(x => x.r.key === row.svc))
+    : drillQ.data;
+  const deliveryRefundRows = shownRows.filter(x => x.r.key === "store" || x.r.key === "food");
 
   return (
     <div className="space-y-8 bg-background">
@@ -149,7 +153,7 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
               </tr>
             </thead>
             <tbody>
-              {rows.filter(x => showSummaryRow(ccVisibility.isVisible(x.r.key), { ...d?.services?.[x.r.key], orders: x.orders, cancelled: x.cancelled, gross: x.gross, discount: x.discount, refund: x.refund, net: x.net, earning: x.earning, delivery_failure_refunds: money?.[x.r.key]?.delivery_failure_refunds }, ready)).map((x) => (
+              {shownRows.map((x) => (
                 <tr key={x.r.key} className="border-b border-border hover:bg-muted/40">
                   <td className="px-4 py-3 font-semibold whitespace-nowrap cursor-pointer hover:underline" onClick={() => onNavigate(x.r.nav)}>
                     <span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${SERVICE_META[x.r.key].dot}`} />{SERVICE_META[x.r.key].label}</span>
@@ -161,14 +165,14 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
               <tr className="bg-muted/40 font-bold">
                 <td className="px-4 py-3">Total</td>
                 {METRICS.map(([k, l]) => <NumCell key={k} v={tot[k]} money={k !== "orders" && k !== "cancelled"} ready={ready}
-                  onOpen={(val) => setDrill({ service: "all", metric: k, title: `All services · ${l}`, value: val })} />)}
+                  onOpen={(val) => setDrill({ service: "all", metric: k, title: `Visible services · ${l}`, value: val })} />)}
               </tr>
             </tbody>
           </table>
         </div>
-        {ready && (Number(money?.store?.delivery_failure_refunds ?? 0) + Number(money?.food?.delivery_failure_refunds ?? 0)) > 0 && (
+        {ready && deliveryRefundRows.some(x => Number(money?.[x.r.key]?.delivery_failure_refunds ?? 0) > 0) && (
           <p className="text-[12px] text-muted-foreground">
-            Delivery failure refunds (badiyos cost, included in Refunds): Store ₹{Number(money?.store?.delivery_failure_refunds ?? 0).toFixed(2)} · Food ₹{Number(money?.food?.delivery_failure_refunds ?? 0).toFixed(2)}
+            Delivery failure refunds (badiyos cost, included in Refunds): {deliveryRefundRows.map(x => `${SERVICE_META[x.r.key].label} ₹${Number(money?.[x.r.key]?.delivery_failure_refunds ?? 0).toFixed(2)}`).join(" · ")}
           </p>
         )}
       </div>
@@ -187,13 +191,13 @@ export function DashboardOverview({ role, onNavigate }: { role: StaffRole | null
         <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
           <SheetHeader>
             <SheetTitle>{drill?.title} · {drill?.value}</SheetTitle>
-            <p className="text-[12px] text-muted-foreground">{from === to ? from : `${from} → ${to}`} · {drillQ.data?.length ?? 0} {drill?.metric === "refund" ? "refunds" : "orders"}</p>
+            <p className="text-[12px] text-muted-foreground">{from === to ? from : `${from} → ${to}`} · {drillRows?.length ?? 0} {drill?.metric === "refund" ? "refunds" : "orders"}</p>
           </SheetHeader>
           <div className="mt-4 divide-y divide-border">
             {drillQ.isLoading && <p className="py-6 text-[13px] text-muted-foreground">Loading…</p>}
             {drillQ.isError && <p className="py-6 text-[13px] text-destructive">{(drillQ.error as Error).message}</p>}
-            {drillQ.data?.length === 0 && <p className="py-6 text-[13px] text-muted-foreground">No orders.</p>}
-            {drillQ.data?.map((o) => (
+            {drillRows?.length === 0 && <p className="py-6 text-[13px] text-muted-foreground">No orders.</p>}
+            {drillRows?.map((o) => (
               <button key={o.kind + o.id + o.at} type="button" onClick={() => { setDrill(null); onNavigate(ROWS.find((r) => r.key === o.svc)?.nav ?? "maid-bookings"); }}
                 className="w-full py-3 flex items-start justify-between gap-3 text-left hover:bg-muted/40 px-1 rounded">
                 <div className="min-w-0 space-y-0.5">
