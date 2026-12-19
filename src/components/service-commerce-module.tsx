@@ -1,3 +1,4 @@
+import { LocationReviewMap } from "@/components/location-review-map";
 import { useCity, CityName, useShowCity } from "@/lib/city-scope";
 import { formatPhone } from "@/lib/phone";
 import { DeliveryRateFields, toRate, type DeliveryRateDraft } from "@/components/delivery-rate-card";
@@ -999,7 +1000,6 @@ function ApprovalsTab({ service }: { service: Svc }) {
   );
 }
 
-const mapSrc = (lat: number, lng: number) => `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
 const fmtDist = (km: number | null) => km == null ? "—" : km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
 function LocationChanges({ service, q }: { service: Svc; q: any }) {
   const qc = useQueryClient();
@@ -1018,7 +1018,7 @@ function LocationChanges({ service, q }: { service: Svc; q: any }) {
     <div className="flex-1 min-w-[260px] space-y-1">
       <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       {p.lat != null && p.lng != null
-        ? <iframe title={label} src={mapSrc(p.lat, p.lng)} className="h-48 w-full rounded border" loading="lazy" />
+        ? <LocationReviewMap label={label} lat={Number(p.lat)} lng={Number(p.lng)} />
         : <div className="h-48 w-full rounded border bg-muted flex items-center justify-center text-sm text-muted-foreground">No pin</div>}
       <p className="text-sm">{p.address || "—"}</p>
       {p.lat != null && <a className="text-xs text-primary underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${p.lat},${p.lng}`}>{Number(p.lat).toFixed(6)}, {Number(p.lng).toFixed(6)}</a>}

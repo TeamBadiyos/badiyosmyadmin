@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -148,6 +149,7 @@ export function StopProofs({ stopId }: { stopId: string }) {
 /* ---------------------------- receiver detail ---------------------------- */
 
 function TwoPointMap({ pin, verified }: { pin: { lat: number; lng: number } | null; verified: { lat: number; lng: number } | null }) {
+  const attachCustomers = useCustomerMapLayer();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let dead = false;
@@ -155,6 +157,7 @@ function TwoPointMap({ pin, verified }: { pin: { lat: number; lng: number } | nu
       if (dead || !ref.current) return;
       const g = window.google.maps;
       const map = new g.Map(ref.current, { center: pin ?? verified, zoom: 16, clickableIcons: false, disableDefaultUI: true, zoomControl: true });
+      attachCustomers(map);
       const b = new g.LatLngBounds();
       if (pin) { new g.Marker({ map, position: pin, label: "P", title: "Saved pin" }); b.extend(pin); }
       if (verified) { new g.Marker({ map, position: verified, label: "V", title: "Verified location" }); b.extend(verified); }

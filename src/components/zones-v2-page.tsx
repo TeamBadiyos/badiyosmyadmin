@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -68,6 +69,7 @@ export function ZonesV2Page({ role }: { role: string | null }) {
 function ZoneEditor({ role }: { role: string | null }) {
   const { city, cities, setCityId } = useCity();
   const cityId = city?.id ?? "";
+  const attachCustomers = useCustomerMapLayer(cityId);
   const qc = useQueryClient();
   // Drawing/editing zones and city areas is super admin only; Ops can only turn zones On/Off.
   const canEdit = role === "super_admin";
@@ -165,6 +167,7 @@ function ZoneEditor({ role }: { role: string | null }) {
       if (dead || !mapDiv.current) return;
       const g = window.google;
       map.current = new g.maps.Map(mapDiv.current, { center: { lat: 18.4088, lng: 76.5604 }, zoom: 13, clickableIcons: false, mapTypeControl: false, streetViewControl: false });
+      attachCustomers(map.current);
       map.current.addListener("click", (e: { latLng: { lat: () => number; lng: () => number } }) => {
         if (drawingRef.current) setDots((d) => [...d, { lat: e.latLng.lat(), lng: e.latLng.lng() }]);
       });

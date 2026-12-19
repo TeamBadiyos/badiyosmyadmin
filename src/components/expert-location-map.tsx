@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
 import { loadGoogleMaps } from "@/lib/google-maps-loader";
@@ -11,6 +12,7 @@ export function ExpertLocationMap({
   lng: number | null;
   updatedAt: string | null;
 }) {
+  const attachCustomers = useCustomerMapLayer();
   const ref = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mapRef = useRef<any>(null);
@@ -35,6 +37,7 @@ export function ExpertLocationMap({
             disableDefaultUI: true,
             zoomControl: true,
           });
+          attachCustomers(mapRef.current);
           markerRef.current = new g.Marker({ map: mapRef.current, position: pos });
         } else {
           mapRef.current.setCenter(pos);

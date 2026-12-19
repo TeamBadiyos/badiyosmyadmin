@@ -16957,6 +16957,18 @@ export type Database = {
           phone: string
         }[]
       }
+      staff_customer_map_pins: {
+        Args: {
+          _city_id?: string
+          _cursor?: string
+          _east?: number
+          _north?: number
+          _south?: number
+          _staff_uid: string
+          _west?: number
+        }
+        Returns: Json
+      }
       staff_dashboard_drill: {
         Args: { _from: string; _metric: string; _service: string; _to: string }
         Returns: Json

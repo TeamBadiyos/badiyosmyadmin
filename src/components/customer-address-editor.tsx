@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,6 +29,7 @@ export function PinMap({
   lng: number | null;
   onPick: (p: { lat: number; lng: number }) => void;
 }) {
+  const attachCustomers = useCustomerMapLayer();
   const ref = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const markerRef = useRef<any>(null);
@@ -61,6 +63,7 @@ export function PinMap({
           onPick(p);
         });
         mapRef.current = map;
+        attachCustomers(map);
         markerRef.current = marker;
       })
       .catch(() => setErr("Map could not load."));

@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPhone } from "@/lib/phone";
 import { useQuery } from "@tanstack/react-query";
@@ -78,6 +79,7 @@ export function LiveTrackingMap({
   /** Unified detail panel: full width, ~380px tall, opens on Full route, no footer. */
   panel?: boolean;
 }) {
+  const attachCustomers = useCustomerMapLayer();
   const compact = compactProp || panel;
   const fetchRoute = useServerFn(getRoadRoute);
 
@@ -161,6 +163,7 @@ export function LiveTrackingMap({
           fullscreenControl: false,
           clickableIcons: false,
         });
+        attachCustomers(mapRef.current);
         mapRef.current.addListener("dragstart", () => { followPanRef.current = false; });
         setMapReady(true);
       })

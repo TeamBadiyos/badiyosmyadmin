@@ -1,3 +1,4 @@
+import { useCustomerMapLayer } from "@/lib/use-customer-map-layer";
 import { useEffect, useRef, useState } from "react";
 import { useCity } from "@/lib/city-scope";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -448,6 +449,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 
 function DrawZoneModal({ onClose }: { onClose: () => void }) {
+  const attachCustomers = useCustomerMapLayer();
   const mapRef = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mapObj = useRef<any>(null);
@@ -577,6 +579,7 @@ function DrawZoneModal({ onClose }: { onClose: () => void }) {
         fullscreenControlOptions: { position: g.ControlPosition.TOP_RIGHT },
       });
       mapObj.current = map;
+      attachCustomers(map);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       clickListenerRef.current = map.addListener("click", (e: any) => {
@@ -807,6 +810,7 @@ function polygonAreaKm2(pts: { lat: number; lng: number }[]): number {
 }
 
 function RedrawBoundaryModal({ zone, onClose }: { zone: ZoneRow; onClose: () => void }) {
+  const attachCustomers = useCustomerMapLayer();
   const mapRef = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mapObj = useRef<any>(null);
@@ -1047,6 +1051,7 @@ function RedrawBoundaryModal({ zone, onClose }: { zone: ZoneRow; onClose: () => 
         fullscreenControl: true,
         fullscreenControlOptions: { position: g.ControlPosition.TOP_RIGHT },
       });
+      attachCustomers(mapObj.current);
     }
 
     if (window.google?.maps) {
