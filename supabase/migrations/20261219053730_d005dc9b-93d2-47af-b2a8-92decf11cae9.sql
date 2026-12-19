@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef('public.staff_customer_map_pins(uuid,uuid,numeric,numeric,numeric,numeric,text)'::regprocedure) INTO d; EXECUTE replace(d,'CASE WHEN s.role=''area_partner'' THEN public.mask_phone(u.phone)','CASE WHEN s.role<>''super_admin'' THEN public.mask_phone(u.phone)'); END $$;
