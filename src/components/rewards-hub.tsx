@@ -1,3 +1,4 @@
+import { LuckyWriteContext } from "@/lib/lucky-access";
 import { useState } from "react";
 import { Ticket, Gift, CalendarDays, Award } from "lucide-react";
 import { SectionTabs } from "@/components/section-chrome";
@@ -31,7 +32,7 @@ export function RewardsHub({ role, initialTab = "coupons" }: { role: string | nu
       {!isSuper && <p className="rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground">View only — only a super admin can create, edit or delete rewards.</p>}
       <SectionTabs items={tabs.map((t) => ({ key: t, label: LABELS[t], icon: ICONS[t] }))} active={tab} onChange={setTab} />
       {tab === "coupons" && <CouponsTab canWrite={isSuper && (access?.canWrite ?? false)} />}
-      {tab === "lucky" && <LuckyDrawPage />}
+      {tab === "lucky" && <LuckyWriteContext.Provider value={isSuper}><LuckyDrawPage /></LuckyWriteContext.Provider>}
       {tab === "events" && <EventsSection isSuper={isSuper} />}
       {tab === "programs" && <RewardsPage />}
     </div>

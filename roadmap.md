@@ -48,3 +48,6 @@
 - [ ] Verify signed-in visibility controls, operational filtering and Summary rows in the browser; blocked by unavailable staff session for user-managed Supabase.
 
 - [x] Change Dashboard Summary only: strict ON-only rows, visible-row totals and matching Total drill-down for all four periods; 72 tests passed, build OK. Finance/reports and stored data unchanged. Signed-in browser verification blocked by unavailable external Supabase staff session.
+
+- [ ] Part A: restore city-only status cards, preserved resume and audited undo; restore Ops Manager Lucky Draw read access and verify.
+- [ ] Part B: add shared secure customer pins and Customers toggle to every map; verify clustering, roles and unchanged existing map controls.

@@ -1,3 +1,4 @@
+import { useLuckyWrite } from "@/lib/lucky-access";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPhone } from "@/lib/phone";
 import { SortFilterHeader, SortFilterReset, useSortFilter, type SortFilterColumn } from "@/components/table-sort-filter";
@@ -73,6 +74,7 @@ const emptyCampaign: CampaignForm = {
 };
 
 export function LuckyDrawPage() {
+  const canWrite = useLuckyWrite();
   const qc = useQueryClient();
   const listFn = useServerFn(listLuckyCampaigns);
   const saveFn = useServerFn(saveLuckyCampaign);
@@ -154,7 +156,7 @@ export function LuckyDrawPage() {
             ))}
           </select>
         ) : <span />}
-        <Button onClick={() => openEdit()}>
+        <Button disabled={!canWrite} onClick={() => openEdit()}>
           <Plus className="mr-1 h-4 w-4" /> New campaign
         </Button>
       </div>
@@ -266,6 +268,7 @@ function CampaignDetail({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const canWrite = useLuckyWrite();
   const qc = useQueryClient();
   const [view, setView] = useState<"prizes" | "enrolments" | "draw" | "leaderboard" | "history">("prizes");
   const detailFn = useServerFn(getLuckyCampaignDetail);
@@ -343,7 +346,7 @@ function CampaignDetail({
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="ghost" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button>
+              <Button size="sm" variant="ghost" disabled={!canWrite} aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>
@@ -390,7 +393,7 @@ function CampaignDetail({
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 pt-6">
               <Button
-                disabled={!canRun || run.isPending}
+                disabled={!canWrite || !canRun || run.isPending}
                 onClick={() => {
                   if (confirm(stillActive ? "Campaign is still active. Run draw now?" : "Run the lucky draw now? Winners are saved as a draft.")) run.mutate();
                 }}
@@ -398,11 +401,11 @@ function CampaignDetail({
                 <Dices className="mr-1 h-4 w-4" /> {run.isPending ? "Running…" : "Run Lucky Draw"}
               </Button>
               {campaign.draw_executed_at && !everPublished && (
-                <Button variant="outline" disabled={clear.isPending} onClick={() => confirm("Clear all draft lucky draw winners?") && clear.mutate("lucky_draw")}>
+                <Button variant="outline" disabled={!canWrite || clear.isPending} onClick={() => confirm("Clear all draft lucky draw winners?") && clear.mutate("lucky_draw")}>
                   Clear draft winners
                 </Button>
               )}
-              <Button variant={everPublished ? "outline" : "default"} disabled={!hasWinners || publish.isPending}
+              <Button variant={everPublished ? "outline" : "default"} disabled={!canWrite || !hasWinners || publish.isPending}
                 onClick={() => confirm(everPublished ? "Publish latest winner edits? Unused replaced free-hour coupons will be cancelled. Used coupons stay unchanged." : "Publish winners and issue personal free-hour coupons? Publishing cannot be undone.") && publish.mutate(true)}>
                 {publish.isPending ? "Publishing…" : everPublished ? "Publish latest edits" : "Publish winners"}
               </Button>
@@ -417,11 +420,11 @@ function CampaignDetail({
         {view === "leaderboard" && <div className="space-y-4">
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 pt-6">
-              <Button disabled={!!campaign.leaderboard_generated_at || gen.isPending} onClick={() => confirm("Generate leaderboard winners from current rank? Saved as a draft.") && gen.mutate()}>
+              <Button disabled={!canWrite || !!campaign.leaderboard_generated_at || gen.isPending} onClick={() => confirm("Generate leaderboard winners from current rank? Saved as a draft.") && gen.mutate()}>
                 <Trophy className="mr-1 h-4 w-4" /> {gen.isPending ? "Generating…" : "Generate winners"}
               </Button>
               {campaign.leaderboard_generated_at && !everPublished && (
-                <Button variant="outline" disabled={clear.isPending} onClick={() => confirm("Clear all draft leaderboard winners?") && clear.mutate("leaderboard")}>
+                <Button variant="outline" disabled={!canWrite || clear.isPending} onClick={() => confirm("Clear all draft leaderboard winners?") && clear.mutate("leaderboard")}>
                   Clear draft winners
                 </Button>
               )}
@@ -461,6 +464,7 @@ function PrizeList({
   prizes: LuckyPrize[];
   onChanged: () => void;
 }) {
+  const canWrite = useLuckyWrite();
   const saveFn = useServerFn(saveLuckyPrize);
   const delFn = useServerFn(deleteLuckyPrize);
   const [edit, setEdit] = useState<{ id: string | null; f: PrizeForm } | null>(null);
@@ -495,7 +499,7 @@ function PrizeList({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-base">{isLb ? "Leaderboard prizes" : "Lucky Draw prizes"}</CardTitle>
-        <Button
+        <Button disabled={!canWrite}
           size="sm"
           variant="outline"
           onClick={() =>
@@ -525,7 +529,7 @@ function PrizeList({
                   </p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Button
+                  <Button disabled={!canWrite}
                     size="icon"
                     variant="ghost"
                     className="h-7 w-7"
@@ -546,7 +550,7 @@ function PrizeList({
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button
+                  <Button disabled={!canWrite}
                     size="icon"
                     variant="ghost"
                     className="h-7 w-7"
@@ -609,6 +613,7 @@ function EnrolmentsTable({
   campaignId: string;
   onChanged: () => void;
 }) {
+  const canWrite = useLuckyWrite();
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<LuckyEnrolmentRow | null>(null);
   const filtered = useMemo(() => {
@@ -709,7 +714,7 @@ function EnrolmentsTable({
                   <td>{first ? r.referrals : ""}</td>
                   <td>{first ? r.entries : ""}</td>
                   <td>{first ? fmt(r.enrolled_at) : ""}</td>
-                  <td>{r.offline_entry_id && <Button size="icon" variant="ghost" aria-label={`Edit entry ${ticket}`} title="Edit entry" onClick={() => setEdit(r)}><Pencil className="h-4 w-4" /></Button>}</td>
+                  <td>{canWrite && r.offline_entry_id && <Button size="icon" variant="ghost" aria-label={`Edit entry ${ticket}`} title="Edit entry" onClick={() => setEdit(r)}><Pencil className="h-4 w-4" /></Button>}</td>
                 </tr>
               ))}
             </tbody>

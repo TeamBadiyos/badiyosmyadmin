@@ -1,3 +1,4 @@
+import { useLuckyWrite } from "@/lib/lucky-access";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -48,6 +49,7 @@ export function WinnersEditor({
   couponAwards: LuckyCouponAward[];
   onChanged: () => void;
 }) {
+  const canWrite = useLuckyWrite();
   const [pick, setPick] = useState<{ prizeId: string; winnerId: string | null } | null>(null);
   const [edit, setEdit] = useState<Winner | null>(null);
   const removeFn = useServerFn(removeLuckyWinner);
@@ -71,7 +73,7 @@ export function WinnersEditor({
                   {ws.length}/{p.quantity}{type === "leaderboard" ? ` · Rank ${p.rank_from}–${p.rank_to}` : ""}
                 </span>
               </CardTitle>
-              {ws.length < p.quantity && (
+              {canWrite && ws.length < p.quantity && (
                 <Button size="sm" variant="outline" onClick={() => setPick({ prizeId: p.id, winnerId: null })}>
                   <Plus className="mr-1 h-4 w-4" /> Add winner
                 </Button>
@@ -107,9 +109,9 @@ export function WinnersEditor({
                         )}
                         <td>{w.photo_url && <img src={w.photo_url} alt="" className="h-8 w-8 rounded object-cover" />}</td>
                         <td className="whitespace-nowrap text-right">
-                          <Button size="sm" variant="ghost" onClick={() => setPick({ prizeId: p.id, winnerId: w.id })}>Change winner</Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Edit details" onClick={() => setEdit(w)}><Pencil className="h-3.5 w-3.5" /></Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Remove" onClick={() => confirm("Remove this winner?") && remove.mutate(w.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                          <Button disabled={!canWrite} size="sm" variant="ghost" onClick={() => setPick({ prizeId: p.id, winnerId: w.id })}>Change winner</Button>
+                          <Button disabled={!canWrite} size="icon" variant="ghost" className="h-8 w-8" aria-label="Edit details" onClick={() => setEdit(w)}><Pencil className="h-3.5 w-3.5" /></Button>
+                          <Button disabled={!canWrite} size="icon" variant="ghost" className="h-8 w-8" aria-label="Remove" onClick={() => confirm("Remove this winner?") && remove.mutate(w.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                         </td>
                       </tr>
                     ))}
@@ -222,6 +224,7 @@ function WinnerDetailsDialog({ winner, onClose, onDone }: { winner: Winner; onCl
 
 /** Leaderboard list with "Edit referrals" (manual +/- adjustment, leaderboard only). */
 export function LeaderboardTable({ campaignId, members, onChanged }: { campaignId: string; members: Member[]; onChanged: () => void }) {
+  const canWrite = useLuckyWrite();
   const [edit, setEdit] = useState<Member | null>(null);
   const [delta, setDelta] = useState("");
   const [reason, setReason] = useState("");
@@ -255,7 +258,7 @@ export function LeaderboardTable({ campaignId, members, onChanged }: { campaignI
                   )}
                 </td>
                 <td className="text-right">
-                  <Button size="sm" variant="ghost" onClick={() => { setEdit(m); setDelta(""); setReason(""); }}>Edit referrals</Button>
+                  <Button disabled={!canWrite} size="sm" variant="ghost" onClick={() => { setEdit(m); setDelta(""); setReason(""); }}>Edit referrals</Button>
                 </td>
               </tr>
             ))}

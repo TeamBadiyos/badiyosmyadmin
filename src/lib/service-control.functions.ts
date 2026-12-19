@@ -159,28 +159,42 @@ export const setServiceStatus = createServerFn({ method: "POST" })
   .inputValidator(
     (input: {
       serviceKey: string;
+      flagId: string;
       status: string;
       messageEn?: string | null;
       messageMr?: string | null;
       resumeAt?: string | null;
       knownUpdatedAt?: string | null;
     }) => {
-      if (!input?.serviceKey || !input?.status) throw new Error("serviceKey and status required");
+      if (!input?.flagId || !input?.serviceKey || !input?.status) throw new Error("serviceKey and status required");
       return input;
     },
   )
   .handler(async ({ data, context }) => {
     await requireStaffWrite(context);
-    await guardConcurrentEdit(context.supabase, data.serviceKey, data.knownUpdatedAt ?? null);
-    const { data: out, error } = await context.supabase.rpc("staff_set_service_status", {
-      _service_key: data.serviceKey,
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: out, error } = await supabaseAdmin.rpc("staff_set_city_service_status", {
+      _flag_id: data.flagId,
+      _staff_uid: context.userId,
+      _known_updated_at: data.knownUpdatedAt ?? undefined,
       _status: data.status,
       _message_en: data.messageEn ?? undefined,
       _message_mr: data.messageMr ?? undefined,
       _resume_at: data.resumeAt ?? undefined,
     });
     if (error) throw new Error(error.message);
-    return { ok: true as const, result: out };
+    return { ok: true as const, undoToken: (out as { undoToken: string }).undoToken };
+  });
+
+export const undoCityServiceStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { auditId: string }) => { if (!input.auditId) throw new Error("Undo token required"); return input; })
+  .handler(async ({ data, context }) => {
+    await requireStaffWrite(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.rpc("staff_undo_city_service_status", { _audit_id: data.auditId, _staff_uid: context.userId });
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 export const applyServiceFocus = createServerFn({ method: "POST" })

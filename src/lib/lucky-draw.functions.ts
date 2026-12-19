@@ -111,7 +111,7 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
-    await requireSuperAdmin(context.supabase, context.userId);
+    await requireRewardsViewer(context.supabase, context.userId);
     const { data: prizes, error } = await context.supabase
       .from("lucky_draw_prizes")
       .select("*")
@@ -127,7 +127,8 @@ export const getLuckyCampaignDetail = createServerFn({ method: "GET" })
         return { value: null, error: "Could not load this section. Please refresh." as string | null };
       }
     };
-    await safe("lucky_draw_coupon_sync", supabaseAdmin);
+    const { data: viewer } = await context.supabase.from("staff_users").select("role").eq("auth_user_id", context.userId).maybeSingle();
+    if (viewer?.role === "super_admin") await safe("lucky_draw_coupon_sync", supabaseAdmin);
     const ov = await safe("staff_lucky_draw_overview", context.supabase);
     const ca = await safe("staff_lucky_draw_coupon_status", context.supabase);
     const overview = ov.value ?? { enrolled: 0, total_entries: 0, enrolments: [], winners: [] };
@@ -324,6 +325,6 @@ export const getLuckyHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { _campaign_id: string }) => d)
   .handler(async ({ data, context }) => {
-    await requireSuperAdmin(context.supabase, context.userId);
+    await requireRewardsViewer(context.supabase, context.userId);
     return JSON.parse(JSON.stringify(await rpc(context.supabase, "staff_lucky_draw_history", data))) as LuckyHistoryRow[];
   });

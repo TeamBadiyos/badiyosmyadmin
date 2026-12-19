@@ -7,6 +7,7 @@ import {
   applyServiceFocus,
   setServiceStatus,
   undoServiceFocus,
+  undoCityServiceStatus,
   type FocusSnapshot,
   type ServiceFlagControl,
 } from "@/lib/service-control.functions";
@@ -136,10 +137,12 @@ export function ServiceStatusCard({
   canWrite,
   activeOrders,
   onSaved,
+  onUndoReady,
 }: {
+  onUndoReady?: (token: string) => void;
   flag: ServiceFlagControl;
   canWrite: boolean;
-  activeOrders: number;
+  activeOrders: number | null;
   onSaved: () => void;
 }) {
   const save = useServerFn(setServiceStatus);
@@ -161,9 +164,10 @@ export function ServiceStatusCard({
   async function apply() {
     setBusy(true);
     try {
-      await save({
+      const result = await save({
         data: {
           serviceKey: flag.service_key,
+          flagId: flag.id,
           status,
           messageEn: noteEn.trim() || null,
           messageMr: noteMr.trim() || null,
@@ -171,6 +175,7 @@ export function ServiceStatusCard({
           knownUpdatedAt: flag.status_updated_at ?? flag.updated_at,
         },
       });
+      onUndoReady?.(result.undoToken);
       toast.success(`${flag.label ?? flag.service_key} status saved`);
       setConfirming(false);
       onSaved();
@@ -201,11 +206,12 @@ export function ServiceStatusCard({
             <StatusPill status={flag.status || "live"} />
           </div>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            {activeOrders} active order{activeOrders === 1 ? "" : "s"} right now
+            Status applies only to {flag.city}
             {flag.resume_at ? ` · resumes ${fmtIst(flag.resume_at)}` : ""}
           </p>
         </div>
         <select
+          aria-label={`${flag.label ?? flag.service_key} ${flag.city} status`}
           value={status}
           disabled={!canWrite || busy}
           onChange={(e) => setStatus(e.target.value)}
@@ -286,8 +292,7 @@ export function ServiceStatusCard({
               {flag.label ?? flag.service_key} → {statusLabel(status)}
             </div>
             <p className="mt-2 text-[13px] text-foreground">
-              Is service par abhi <strong>{activeOrders}</strong> active order
-              {activeOrders === 1 ? "" : "s"} hain. Naye orders ruk jayenge; chal rahe orders
+              {activeOrders != null ? <>Is service par abhi <strong>{activeOrders}</strong> active orders hain. </> : null}Naye orders ruk jayenge; chal rahe orders
               continue rahenge — kuch delete nahi hoga.
             </p>
           </div>
@@ -516,4 +521,21 @@ export function ServiceStatusSection({
       ) : null}
     </div>
   );
+}
+
+/** City cards remain listed even when hidden from operational navigation. */
+export function CityServiceStatusCards({ flags, canWrite, onSaved }: { flags: ServiceFlagControl[]; canWrite: boolean; onSaved: () => void }) {
+  const undoFn = useServerFn(undoCityServiceStatus);
+  const [tokens, setTokens] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  return <section className="space-y-3"><h2 className="text-lg font-bold">Per-city Service Status</h2>
+    <p className="text-sm text-muted-foreground">Each card changes only its city. Saved resume times are preserved. Undo is available for 10 minutes, unless another change was made.</p>
+    {flags.map(flag => <div key={flag.id}>
+      <ServiceStatusCard key={`${flag.id}:${flag.status_updated_at ?? flag.updated_at}`} flag={flag} canWrite={canWrite} activeOrders={null} onSaved={onSaved} onUndoReady={token => setTokens(t => ({ ...t, [flag.id]: token }))} />
+      {tokens[flag.id] && canWrite && <button type="button" className="mt-2 rounded-md border border-border px-3 py-1 text-sm" disabled={busy} onClick={async () => {
+        setBusy(true); try { await undoFn({ data: { auditId: tokens[flag.id]! } }); setTokens(t => { const next = { ...t }; delete next[flag.id]; return next; }); onSaved(); toast.success("City status restored"); }
+        catch (e) { toast.error(e instanceof Error ? e.message : "Undo failed"); } finally { setBusy(false); }
+      }}>Undo {flag.label ?? flag.service_key} ({flag.city})</button>}
+    </div>)}
+  </section>;
 }
