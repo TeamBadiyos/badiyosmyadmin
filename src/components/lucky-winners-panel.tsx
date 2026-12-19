@@ -98,7 +98,7 @@ export function WinnersEditor({
                           <td className="whitespace-nowrap px-2 py-1.5 text-xs">
                             {(() => {
                               const phoneKey = (w.phone ?? "").replace(/\D/g, "").slice(-10);
-                              const award = couponAwards.find((a) => a.winner_id === w.id && a.person_key === phoneKey);
+                              const award = couponAwards.find((a) => a.winner_id === w.id && (canWrite ? a.person_key === phoneKey : a.coupon_status !== "Cancelled"));
                               return <div className="space-y-1">
                                 <div>Coupon: <Badge variant="outline">{award?.coupon_status ?? "Not issued"}</Badge></div>
                                 <div className="text-muted-foreground">Notification: {award?.notification_status ?? "Pending"}</div>

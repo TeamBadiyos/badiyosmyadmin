@@ -5,7 +5,7 @@ Recent visibility work replaced the Services city cards with global status butto
 
 Services now lists the existing per-city cards independently of Command Center visibility. Saves identify the exact flag row, preserve scheduled resume times and audit before/after state. Undo uses the same audit row, expires after 10 minutes and refuses after later edits. Both operations are server-only, with verified Super Admin identity and city access checks. No service status or operational record was changed by this release.
 
-Ops Managers can read campaigns, prizes, enrolled entries, draft winners, coupon status and history. Write actions remain Super Admin-only. Show Contest in Rewards is unrelated to staff access.
+Ops Managers can read campaigns, prizes, enrolled entries, draft winners, coupon status and history. Write actions remain Super Admin-only; Ops Manager entries, winners, coupon keys and history use masked phones. Show Contest in Rewards is unrelated to staff access.
 
 ## Complete map inventory
 - Clean Home, Clean Auto, Solar booking detail and Parcel/Store/Food delivery detail: shared LiveTrackingMap (also reused wherever live tracking is opened).
