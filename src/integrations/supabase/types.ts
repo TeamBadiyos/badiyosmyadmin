@@ -17637,6 +17637,10 @@ export type Database = {
           total_value: number
         }[]
       }
+      staff_rewards_safe_json: {
+        Args: { _mask: boolean; _value: Json }
+        Returns: Json
+      }
       staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       staff_run_reward_period_jobs: {
         Args: { _period_start?: string }
