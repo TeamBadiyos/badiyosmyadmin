@@ -17805,6 +17805,17 @@ export type Database = {
         Args: { _city_id: string; _patch: Json; _service_key: string }
         Returns: undefined
       }
+      staff_set_city_service_status: {
+        Args: {
+          _flag_id: string
+          _known_updated_at?: string
+          _message_en?: string
+          _message_mr?: string
+          _resume_at?: string
+          _status: string
+        }
+        Returns: Json
+      }
       staff_set_city_status: {
         Args: { _id: string; _status: string }
         Returns: undefined
@@ -18153,6 +18164,10 @@ export type Database = {
       staff_transfer_completed_work: {
         Args: { _booking_id: string; _new_expert_id: string; _reason: string }
         Returns: Json
+      }
+      staff_undo_city_service_status: {
+        Args: { _audit_id: string }
+        Returns: undefined
       }
       staff_undo_service_focus: { Args: { _undo_token: string }; Returns: Json }
       staff_update_booking_location: {
