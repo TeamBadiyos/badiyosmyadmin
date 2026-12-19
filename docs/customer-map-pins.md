@@ -29,5 +29,5 @@ Every map has Customers ON by default. Small indigo pins distinguish customers f
 - tests/city-status-lucky-access.sql: rollback-only one-city pause, other-city isolation, saved-resume preservation, audited undo, Ops Manager readers and denied writes/nonstaff access.
 - tests/customer-map-pins.sql: rollback-only booked-address provenance, deduplication, counts, viewport filtering, Area Partner zone and phone protection, denied direct client access.
 - src/lib/customer-map-pins.test.ts: clustering, zoom separation, grid-edge proximity, coincident locations, invalid coordinates, default ON and untouched details.
-- Full suite and current build checks are recorded in roadmap.md.
+- All 80 unit tests and the final build passed. tests/customer-map-final-access.sql checks authenticated-role Lucky Draw masking and map keyset pagination.
 - Real signed-in city controls, Ops Manager campaigns and Google Maps behaviour remain unavailable for browser verification: the external Supabase project cannot mint a preview session. No credentials requested and no sign-in bypass added.
