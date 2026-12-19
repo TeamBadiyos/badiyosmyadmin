@@ -68,7 +68,7 @@ export function useCustomerMapLayer(explicitCityId?: string) {
   useEffect(() => {
     if (!map || !on || !bounds || query.isError) return;
     const g = window.google.maps;
-    const info = new g.InfoWindow();
+    const info = new g.InfoWindow({ disableAutoPan: true });
     const detail = (entries: CustomerMapPin[]) => {
       const root = document.createElement("div");
       root.style.cssText = "max-height:220px;overflow:auto;color:#111827;font-size:13px;max-width:280px";

@@ -12,6 +12,11 @@ describe("customer map pins", () => {
     expect(clusterCustomerPins(pins, 12)).toHaveLength(1);
     expect(clusterCustomerPins(pins, 20)).toHaveLength(2);
   });
+  it("groups neighbours across grid cell boundaries", () => {
+    const scale = 256 * 2 ** 14;
+    const edgeLng = (Math.floor((76.56 + 180) / 360 * scale / 48) * 48) / scale * 360 - 180;
+    expect(clusterCustomerPins([pin("a", edgeLng - 0.000001), pin("b", edgeLng + 0.000001)], 14)).toHaveLength(1);
+  });
   it("keeps distant addresses separate", () => expect(clusterCustomerPins([pin("a", 76.5), pin("b", 76.6)], 14)).toHaveLength(2));
   it("keeps coincident customers selectable together at full zoom", () => {
     const groups = clusterCustomerPins([pin("a", 76.56), pin("b", 76.56)], 21);
