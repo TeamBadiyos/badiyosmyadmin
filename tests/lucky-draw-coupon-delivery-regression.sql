@@ -1,6 +1,6 @@
 -- Rollback-only: trigger amounts, cancelled reservations and one-time push queue.
 BEGIN;
-CREATE TEMP TABLE prize_booking_amounts(price numeric,discount_amount numeric,gst_percent numeric,travel_fee numeric,travel_fee_gst numeric,total_amount numeric,gst_amount numeric,coupon_id uuid,user_id uuid,service_duration_minutes integer,duration_hours numeric,service_category_id uuid) ON COMMIT DROP;
+CREATE TEMP TABLE prize_booking_amounts(price numeric,discount_amount numeric,gst_percent numeric,travel_fee numeric,travel_fee_gst numeric,total_amount numeric,gst_amount numeric,coupon_id uuid,user_id uuid,service_duration_minutes integer,service_category_id uuid) ON COMMIT DROP;
 CREATE TRIGGER amounts BEFORE INSERT ON prize_booking_amounts FOR EACH ROW EXECUTE FUNCTION public.bookings_finalize_amounts();
 CREATE TRIGGER guard BEFORE INSERT ON prize_booking_amounts FOR EACH ROW EXECUTE FUNCTION public.lucky_draw_booking_coupon_guard();
 DO $test$

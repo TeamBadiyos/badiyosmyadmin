@@ -52,3 +52,5 @@
 - [x] Part A: restore city-only status cards, preserve resume and audited undo; Ops Manager Lucky Draw readers restored. Rollback-only city-isolation, undo, real authenticated-role read/denied-write and nested phone-masking checks passed.
 - [x] Part B: shared secure customer pins and default-ON Customers control attached to every embedded map; 80 tests and rollback-only booked-address, count, pagination, viewport, zone and phone checks passed; build OK. No new tables or data deletion.
 - [ ] Verify Part A controls and Part B Google Maps behaviour signed in as Super Admin, Ops Manager and Area Partner; blocked by unavailable user-managed Supabase preview session. The actual /dashboard preview loads the Log In gate without page errors. Existing security warnings remain; no new warnings.
+
+- [ ] Verify Lucky Draw minute-only coupon guard and paid-reservation cleanup regressions; restore Rajshree’s original paid booking with coupon applied and no duplicate charge.
