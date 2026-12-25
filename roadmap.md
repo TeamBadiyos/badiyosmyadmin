@@ -53,4 +53,4 @@
 - [x] Part B: shared secure customer pins and default-ON Customers control attached to every embedded map; 80 tests and rollback-only booked-address, count, pagination, viewport, zone and phone checks passed; build OK. No new tables or data deletion.
 - [ ] Verify Part A controls and Part B Google Maps behaviour signed in as Super Admin, Ops Manager and Area Partner; blocked by unavailable user-managed Supabase preview session. The actual /dashboard preview loads the Log In gate without page errors. Existing security warnings remain; no new warnings.
 
-- [ ] Verify Lucky Draw minute-only coupon guard and paid-reservation cleanup regressions; restore Rajshree’s original paid booking with coupon applied and no duplicate charge.
+- [x] Repair Lucky Draw minute-only coupon guard and protect paid reservations from abandoned-checkout cleanup; rollback-only amount, mismatch, paid/unpaid cleanup tests and all 80 unit tests pass. Restored Rajshree’s CH-10882 through existing recovery: ₹152 paid, ₹144.50 coupon applied, one booking, audit recorded; latest status On the way. Signed-in CC visual verification unavailable without an external Supabase staff session.
