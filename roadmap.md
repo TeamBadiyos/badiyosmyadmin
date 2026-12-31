@@ -57,4 +57,5 @@
 
 - [x] Fix ambiguous setting key in city slot saves; rollback-only authenticated Super Admin/Ops Manager saves, city isolation, audit, Solar-only permission and denied-access checks passed. Existing settings preserved. Signed-in slot controls remain unverified because a staff preview session is unavailable.
 
-- [ ] Add staff OAuth MCP, all requested PII-free predefined analytics reports and call logging; verify access, report logic, consent and manifest.
+- [x] Add protected /mcp with all nine PII-free predefined analytics reports and list_available_reports; caller-scoped Supabase OAuth, existing city/zone RLS, security-invoker views/RPC and metadata-only logging. All three staff-role rollback checks, anonymous refusal, simulated consent approve/deny/expiry/failure checks, 93 tests and ten-tool manifest passed; no new security findings.
+- [ ] Republish the analytics MCP revision and complete a real Claude OAuth connection at https://badiyos.com/mcp; blocked by publication and the user’s staff sign-in. Existing Supabase and OAuth were reused; no new external service was enabled.

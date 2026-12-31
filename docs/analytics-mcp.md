@@ -17,3 +17,5 @@ Date filters `from` / `to` are inclusive IST dates, default the last 30 days, ma
 
 ## Security
 The SDK verifies direct Supabase OAuth issuer, authenticated audience and OAuth `client_id` claim. A copied password-login JWT is not an MCP credential. Reports run as the verified caller with security-invoker views/RPC and existing RLS, with explicit staff/city/zone checks. No service-role client is used. The generated SDK routes supply transport and protected-resource metadata. OAuth discovery was already enabled before this integration; publication is still required for the new endpoint/consent revision.
+
+Verification: 93 tests pass; rollback-only report/access tests cover Super Admin, Ops Manager and Area Partner. The preview rejects unauthenticated MCP calls and serves correct OAuth metadata. Simulated browser checks cover approve, deny, already-authorized, expired and failed decisions. A real Claude staff OAuth connection has not been exercised; republish first. No test logs or temporary staff changes persisted.
