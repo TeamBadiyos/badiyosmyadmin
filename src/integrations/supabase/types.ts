@@ -14337,7 +14337,36 @@ export type Database = {
         Returns: Json
       }
       app_my_agreements: { Args: Record<PropertyKey, never>; Returns: Json }
+      app_my_meg_statements: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          approved_at: string | null
+          approved_by: string | null
+          breakdown: NonNullable<Json>
+          city_id: string
+          created_at: string
+          effective_from: string
+          expert_id: string
+          id: string
+          ledger_id: string | null
+          month: string
+          monthly_amount: number
+          status: string
+          top_up: number
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "expert_meg_statements"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       app_my_spin_prizes: { Args: Record<PropertyKey, never>; Returns: Json }
+      app_my_travel_debits: {
+        Args: { _from: string; _limit?: number; _offset?: number; _to: string }
+        Returns: Json
+      }
       app_ops_value: { Args: { _city: string; _key: string }; Returns: string }
       app_order_again: { Args: { _service_key: string }; Returns: Json }
       app_service_content: {
@@ -16144,7 +16173,24 @@ export type Database = {
         Args: { _outcome: string; _rows: number; _tool: string }
         Returns: undefined
       }
+      mcp_log_meg: {
+        Args: { _outcome: string; _rows: number }
+        Returns: undefined
+      }
       mcp_mask_phone: { Args: { _phone: string }; Returns: string }
+      mcp_meg_report: {
+        Args: {
+          _city?: string
+          _from: string
+          _id?: string
+          _limit?: number
+          _offset?: number
+          _status?: string
+          _to: string
+          _zone?: string
+        }
+        Returns: Json
+      }
       mcp_named_analytics_report: {
         Args: {
           _city?: string
@@ -17806,6 +17852,10 @@ export type Database = {
       staff_mark_ticket_seen: {
         Args: { _ticket_id: string }
         Returns: undefined
+      }
+      staff_meg_action: {
+        Args: { _action: string; _input: Json; _staff_uid: string }
+        Returns: Json
       }
       staff_merchant_raise_query: {
         Args: { _doc_types: string[]; _merchant_id: string; _notes: string }
