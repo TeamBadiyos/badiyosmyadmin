@@ -6854,6 +6854,34 @@ export type Database = {
           },
         ]
       }
+      mcp_access_log: {
+        Row: {
+          created_at: string
+          id: string
+          outcome: string
+          row_count: number
+          tool_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          outcome: string
+          row_count?: number
+          tool_name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          outcome?: string
+          row_count?: number
+          tool_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       merchant_bank_change_requests: {
         Row: {
           account_holder_name: string
@@ -15736,6 +15764,22 @@ export type Database = {
         Returns: Json
       }
       mask_phone: { Args: { _p: string }; Returns: string }
+      mcp_analytics_report: {
+        Args: {
+          _city?: string
+          _from: string
+          _group?: string
+          _report: string
+          _service?: string
+          _to: string
+          _zone?: string
+        }
+        Returns: Json
+      }
+      mcp_log_call: {
+        Args: { _outcome: string; _rows: number; _tool: string }
+        Returns: undefined
+      }
       merchant_access: { Args: { _store_id: string }; Returns: string }
       merchant_add_referral_invite: {
         Args: { _name: string; _phone: string }
