@@ -23,7 +23,7 @@ DO $$ DECLARE uid uuid; ops uuid; expert uuid; booking uuid; st uuid; result jso
  IF booking IS NOT NULL THEN
  PERFORM staff_set_travel_cap(20);
  ledger:=staff_add_travel_debit(expert,booking,10000,'company_extra','Capped test','2026-12-11');
- IF (SELECT maid_amount FROM expert_travel_debits WHERE id=ledger)<>round((SELECT service_duration_minutes FROM bookings WHERE id=booking)/60.0*20,2) OR (SELECT company_extra FROM expert_travel_debits WHERE id=ledger)<>10000-(SELECT maid_amount FROM expert_travel_debits WHERE id=ledger) OR NOT EXISTS(SELECT 1 FROM operating_expenses o JOIN expert_travel_debits t ON t.company_expense_id=o.id WHERE t.id=ledger AND o.amount=t.company_extra AND o.is_system) THEN RAISE EXCEPTION 'Company travel accounting mismatch'; END IF;
+ IF (SELECT maid_amount FROM expert_travel_debits WHERE id=ledger)<>round((SELECT service_duration_minutes FROM bookings WHERE id=booking)/60.0*20,2) OR (SELECT company_extra FROM expert_travel_debits WHERE id=ledger)<>10000-(SELECT maid_amount FROM expert_travel_debits WHERE id=ledger) OR NOT EXISTS(SELECT 1 FROM operating_expenses o JOIN expert_travel_debits t ON t.company_expense_id=o.id WHERE t.id=ledger AND o.amount=t.company_extra AND o.category='Travel') THEN RAISE EXCEPTION 'Company travel accounting mismatch'; END IF;
  END IF;
  calc:=meg_calculate(expert,'2026-12-01',8000,'2026-12-01');
  IF (calc->>'travel_debits')::numeric<50 THEN RAISE EXCEPTION 'Travel debit info missing'; END IF;
