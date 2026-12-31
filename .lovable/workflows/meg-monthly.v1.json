@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.1",
+  "workflowId": "meg-monthly",
+  "description": "Creates previous-month MEG drafts on the first day of each month in India, with no wallet credits or automatic approval.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "meg-monthly-check",
+      "schedule": {
+        "cadence": {
+          "daily": {
+            "hours": [
+              0
+            ]
+          }
+        },
+        "timeZone": "Asia/Kolkata",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Create monthly MEG drafts",
+        "step": {
+          "stepId": "create-monthly-drafts",
+          "description": "Creates a draft for the previous calendar month on the first day of each month in India.\n- Includes only experts with MEG enabled and an effective date in or before that month.\n- Counts default Present days, leave, half days and every three Lates as half a day.\n- Compares the guarantee with order earnings, outer-zone travel credits and bonuses; never subtracts debits, TDS or payouts.\n- Skips existing drafts and approved statements; never credits a wallet or approves a statement.\n- Does nothing on other days.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
