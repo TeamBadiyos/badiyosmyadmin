@@ -5329,6 +5329,281 @@ export type Database = {
           },
         ]
       }
+      expert_meg_attendance: {
+        Row: {
+          attendance_date: string
+          city_id: string
+          created_at: string
+          expert_id: string
+          id: string
+          marked_by: string
+          note: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attendance_date: string
+          city_id: string
+          created_at?: string
+          expert_id: string
+          id?: string
+          marked_by: string
+          note?: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          attendance_date?: string
+          city_id?: string
+          created_at?: string
+          expert_id?: string
+          id?: string
+          marked_by?: string
+          note?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expert_meg_attendance_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_meg_attendance_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: false
+            referencedRelation: "experts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expert_meg_settings: {
+        Row: {
+          city_id: string
+          created_at: string
+          effective_from: string
+          enabled: boolean
+          expert_id: string
+          monthly_amount: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city_id: string
+          created_at?: string
+          effective_from: string
+          enabled?: boolean
+          expert_id: string
+          monthly_amount: number
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          effective_from?: string
+          enabled?: boolean
+          expert_id?: string
+          monthly_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expert_meg_settings_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_meg_settings_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: true
+            referencedRelation: "experts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expert_meg_statements: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          breakdown: NonNullable<Json>
+          city_id: string
+          created_at: string
+          effective_from: string
+          expert_id: string
+          id: string
+          ledger_id: string | null
+          month: string
+          monthly_amount: number
+          status: string
+          top_up: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          breakdown?: NonNullable<Json>
+          city_id: string
+          created_at?: string
+          effective_from: string
+          expert_id: string
+          id?: string
+          ledger_id?: string | null
+          month: string
+          monthly_amount: number
+          status?: string
+          top_up?: number
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          breakdown?: NonNullable<Json>
+          city_id?: string
+          created_at?: string
+          effective_from?: string
+          expert_id?: string
+          id?: string
+          ledger_id?: string | null
+          month?: string
+          monthly_amount?: number
+          status?: string
+          top_up?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expert_meg_statements_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_meg_statements_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: false
+            referencedRelation: "experts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_meg_statements_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: true
+            referencedRelation: "wallet_ledger"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expert_travel_debits: {
+        Row: {
+          actual_amount: number
+          adjustment_date: string
+          booked_hours: number | null
+          booking_id: string | null
+          cap_amount: number | null
+          city_id: string | null
+          company_expense_id: string | null
+          company_extra: number
+          created_at: string
+          created_by: string | null
+          expert_id: string
+          hourly_cap: number | null
+          id: string
+          ledger_id: string
+          maid_amount: number
+          note: string
+          original_type: string | null
+          payer_choice: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual_amount: number
+          adjustment_date: string
+          booked_hours?: number | null
+          booking_id?: string | null
+          cap_amount?: number | null
+          city_id?: string | null
+          company_expense_id?: string | null
+          company_extra: number
+          created_at?: string
+          created_by?: string | null
+          expert_id: string
+          hourly_cap?: number | null
+          id?: string
+          ledger_id: string
+          maid_amount: number
+          note: string
+          original_type?: string | null
+          payer_choice: string
+          updated_at?: string
+        }
+        Update: {
+          actual_amount?: number
+          adjustment_date?: string
+          booked_hours?: number | null
+          booking_id?: string | null
+          cap_amount?: number | null
+          city_id?: string | null
+          company_expense_id?: string | null
+          company_extra?: number
+          created_at?: string
+          created_by?: string | null
+          expert_id?: string
+          hourly_cap?: number | null
+          id?: string
+          ledger_id?: string
+          maid_amount?: number
+          note?: string
+          original_type?: string | null
+          payer_choice?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expert_travel_debits_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_travel_debits_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_travel_debits_company_expense_id_fkey"
+            columns: ["company_expense_id"]
+            isOneToOne: false
+            referencedRelation: "operating_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_travel_debits_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: false
+            referencedRelation: "experts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expert_travel_debits_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: true
+            referencedRelation: "wallet_ledger"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expert_zones: {
         Row: {
           created_at: string
@@ -6909,6 +7184,28 @@ export type Database = {
           row_count?: number
           staff_id?: string
           tool_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      meg_travel_settings: {
+        Row: {
+          created_at: string
+          hourly_cap: number
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hourly_cap?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hourly_cap?: number
+          id?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -13234,7 +13531,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           effective_at: string | null
+          entry_kind: string | null
           id: string
+          linked_booking_id: string | null
+          original_type: string | null
           owner_id: string
           owner_type: string
           pnl_expense_category: string | null
@@ -13250,7 +13550,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           effective_at?: never
+          entry_kind?: string | null
           id?: string
+          linked_booking_id?: string | null
+          original_type?: string | null
           owner_id: string
           owner_type: string
           pnl_expense_category?: string | null
@@ -13265,7 +13568,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           effective_at?: never
+          entry_kind?: string | null
           id?: string
+          linked_booking_id?: string | null
+          original_type?: string | null
           owner_id?: string
           owner_type?: string
           pnl_expense_category?: string | null
@@ -13280,6 +13586,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "staff_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_ledger_linked_booking_id_fkey"
+            columns: ["linked_booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -15844,6 +16157,23 @@ export type Database = {
         }
         Returns: Json
       }
+      meg_calculate: {
+        Args: {
+          _amount: number
+          _effective: string
+          _expert: string
+          _month: string
+        }
+        Returns: Json
+      }
+      meg_generate_one: {
+        Args: { _actor?: string; _expert: string; _month: string }
+        Returns: string
+      }
+      meg_require_expert: {
+        Args: { _expert: string; _roles: string[] }
+        Returns: string
+      }
       merchant_access: { Args: { _store_id: string }; Returns: string }
       merchant_add_referral_invite: {
         Args: { _name: string; _phone: string }
@@ -16734,6 +17064,17 @@ export type Database = {
         Args: { _body: string; _ticket_id: string }
         Returns: string
       }
+      staff_add_travel_debit: {
+        Args: {
+          _amount: number
+          _booking: string
+          _choice: string
+          _date: string
+          _expert: string
+          _note: string
+        }
+        Returns: string
+      }
       staff_adjust_booking_time: {
         Args: {
           _booking_id: string
@@ -16753,6 +17094,7 @@ export type Database = {
         Args: { _map: Json }
         Returns: number
       }
+      staff_approve_meg: { Args: { _ids: string[] }; Returns: number }
       staff_approve_settlement: {
         Args: { _settlement_id: string }
         Returns: undefined
@@ -17211,6 +17553,10 @@ export type Database = {
         Args: { _expert_id: string }
         Returns: undefined
       }
+      staff_generate_meg: {
+        Args: { _expert?: string; _month: string }
+        Returns: number
+      }
       staff_generate_merchant_payout_batch: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -17418,6 +17764,15 @@ export type Database = {
       }
       staff_mark_all_notifications_read: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      staff_mark_meg_attendance: {
+        Args: {
+          _date: string
+          _expert: string
+          _note?: string
+          _status: string
+        }
         Returns: undefined
       }
       staff_mark_merchant_referral_earned: {
@@ -18027,6 +18382,15 @@ export type Database = {
         Args: { _kind: string; _lead_id: string; _status: string }
         Returns: boolean
       }
+      staff_set_meg: {
+        Args: {
+          _amount: number
+          _enabled: boolean
+          _expert: string
+          _from: string
+        }
+        Returns: undefined
+      }
       staff_set_merchant_agreement_setting: {
         Args: { _require: boolean }
         Returns: undefined
@@ -18169,6 +18533,7 @@ export type Database = {
         Args: { _merchant_id: string; _slug: string }
         Returns: string
       }
+      staff_set_travel_cap: { Args: { _cap: number }; Returns: undefined }
       staff_set_user_deleted: {
         Args: { _deleted: boolean; _user_id: string }
         Returns: Json
@@ -18849,6 +19214,10 @@ export type Database = {
       system_fulfill_payment_intent: {
         Args: { _order_id: string; _payment_id: string }
         Returns: string
+      }
+      system_generate_meg_previous: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       system_list_expired_unassigned_bookings: {
         Args: Record<PropertyKey, never>
