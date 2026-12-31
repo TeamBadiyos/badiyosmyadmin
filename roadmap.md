@@ -64,7 +64,9 @@
 - [x] Expand protected MCP to 18 tools with Super Admin named details, mandatory masked phones, curated security-invoker read views, unchanged non-admin reports and metadata call logging. Both rollback-only SQL suites, 104 tests, manifest extraction, anonymous MCP and consent checks passed. Custom SQL/every-table exposure deliberately excluded; real Claude staff OAuth remains pending above. Existing security findings unchanged.
 - [x] Verify December top-expert sample: Soni Harishchandra Magar, 53 completed jobs / 77 hours, 87 entries, opening ₹2,060, closing/live wallet ₹2,480, +₹420 movement. Effective-date adjustments, distinct bonus types and paginated running balances checked.
 
-- [ ] Add opt-in MEG setup, locked attendance and draft/approve statements with audited staff RPCs.
-- [ ] Add capped travel debits and balance-neutral migration with count; preserve existing earnings/payouts.
-- [ ] Add monthly draft workflow, secure analytics report and expert read contract.
-- [ ] Verify money, attendance, migration, scope, approval idempotency, UI and tests.
+- [x] Add opt-in MEG setup, locked attendance and draft/approve statements with audited staff RPCs.
+- [x] Add capped travel debits; migrate 193 audited manual debits (₹12,354.68) without changing balances, money or dates; preserve existing earnings/payouts.
+- [x] Add daily 00:00–00:05 IST workflow that generates drafts only on month day 1, 19-tool analytics catalog and expert-owned read contract. Starts after publishing.
+- [x] Verify money, attendance, migration, approval idempotency, analytics access and unchanged payout definitions via rollback-only SQL; 115 tests, simulated desktop/mobile UI and build passed; review clean.
+- [ ] Verify real staff MEG/approval/travel screens and Claude tool call; unavailable user-managed Supabase browser session and user Claude login required.
+- [ ] Show MEG/travel labels and statements in separate Expert App; requires changes in that project. Contract: docs/meg-travel-debit.md.

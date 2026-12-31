@@ -968,8 +968,8 @@
       },
       {
         "name": "list_mcp_read_tables",
-        "title": "MEG statements",
-        "description": "Super Admin: scoped monthly MEG drafts/approvals, attendance deductions, earnings, top-ups and travel totals with masked phones.",
+        "title": "Approved read tables",
+        "description": "Super Admin: list curated, privacy-reviewed mcp_read views and columns. No arbitrary SQL or unreviewed tables.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,

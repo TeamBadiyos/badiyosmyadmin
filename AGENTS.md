@@ -41,3 +41,4 @@
 - Refunds that fail for low Razorpay balance are re-queued as pending with a 24h retry by the zz_refund_low_balance_requeue trigger (bookings, courier_orders, merchant_orders) — why: they must settle automatically without a new polling job.
 - Solar shares bookings/category skills; its city prices and payout snapshots use Solar-only branches — why: isolate existing services and preserve earned pay.
 - Lucky Draw: customers read only the published snapshot; manual referrals affect lb standings only — why: drafts private, tickets untouched.
+
