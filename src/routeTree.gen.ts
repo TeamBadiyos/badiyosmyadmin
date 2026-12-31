@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as JoinExpertRouteImport } from './routes/join-expert'
 import { Route as JoinMerchantRouteImport } from './routes/join-merchant'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MyadminRouteImport } from './routes/myadmin'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundCancellationPolicyRouteImport } from './routes/refund-cancellation-policy'
@@ -24,11 +25,13 @@ import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedScanRedeemRouteImport } from './routes/_authenticated/scan-redeem'
 import { Route as GoCodeRouteImport } from './routes/go.$code'
 import { Route as MyadminLoginRouteImport } from './routes/myadmin.login'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicBannersRouteImport } from './routes/api/public/banners'
 import { Route as ApiPublicServiceImageRouteImport } from './routes/api/public/service-image'
 import { Route as ApiPublicHooksDispatchAlertsRouteImport } from './routes/api/public/hooks/dispatch-alerts'
@@ -66,6 +69,11 @@ const JoinExpertRoute = JoinExpertRouteImport.update({
 const JoinMerchantRoute = JoinMerchantRouteImport.update({
   id: '/join-merchant',
   path: '/join-merchant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyadminRoute = MyadminRouteImport.update({
@@ -114,6 +122,12 @@ const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
   path: '/terms-and-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -137,6 +151,11 @@ const MyadminLoginRoute = MyadminLoginRouteImport.update({
 const StoreSlugRoute = StoreSlugRouteImport.update({
   id: '/store/$slug',
   path: '/store/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicBannersRoute = ApiPublicBannersRouteImport.update({
@@ -198,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/delete-account': typeof DeleteAccountRoute
   '/join-expert': typeof JoinExpertRoute
   '/join-merchant': typeof JoinMerchantRoute
+  '/mcp': typeof McpRoute
   '/myadmin': typeof MyadminRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -207,11 +227,13 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
   '/api/public/service-image': typeof ApiPublicServiceImageRoute
   '/api/public/hooks/dispatch-alerts': typeof ApiPublicHooksDispatchAlertsRoute
@@ -228,6 +250,7 @@ export interface FileRoutesByTo {
   '/delete-account': typeof DeleteAccountRoute
   '/join-expert': typeof JoinExpertRoute
   '/join-merchant': typeof JoinMerchantRoute
+  '/mcp': typeof McpRoute
   '/myadmin': typeof MyadminRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -237,11 +260,13 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
   '/api/public/service-image': typeof ApiPublicServiceImageRoute
   '/api/public/hooks/dispatch-alerts': typeof ApiPublicHooksDispatchAlertsRoute
@@ -260,6 +285,7 @@ export interface FileRoutesById {
   '/delete-account': typeof DeleteAccountRoute
   '/join-expert': typeof JoinExpertRoute
   '/join-merchant': typeof JoinMerchantRoute
+  '/mcp': typeof McpRoute
   '/myadmin': typeof MyadminRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -269,11 +295,13 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
   '/api/public/service-image': typeof ApiPublicServiceImageRoute
   '/api/public/hooks/dispatch-alerts': typeof ApiPublicHooksDispatchAlertsRoute
@@ -292,6 +320,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/join-expert'
     | '/join-merchant'
+    | '/mcp'
     | '/myadmin'
     | '/privacy-policy'
     | '/refund-cancellation-policy'
@@ -301,11 +330,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/terms-and-conditions'
+    | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
     | '/store/$slug'
+    | '/.lovable/oauth/consent'
     | '/api/public/banners'
     | '/api/public/service-image'
     | '/api/public/hooks/dispatch-alerts'
@@ -322,6 +353,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/join-expert'
     | '/join-merchant'
+    | '/mcp'
     | '/myadmin'
     | '/privacy-policy'
     | '/refund-cancellation-policy'
@@ -331,11 +363,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/terms-and-conditions'
+    | '/.well-known/oauth-protected-resource'
     | '/dashboard'
     | '/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
     | '/store/$slug'
+    | '/.lovable/oauth/consent'
     | '/api/public/banners'
     | '/api/public/service-image'
     | '/api/public/hooks/dispatch-alerts'
@@ -353,6 +387,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/join-expert'
     | '/join-merchant'
+    | '/mcp'
     | '/myadmin'
     | '/privacy-policy'
     | '/refund-cancellation-policy'
@@ -362,11 +397,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/terms-and-conditions'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/dashboard'
     | '/_authenticated/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
     | '/store/$slug'
+    | '/.lovable/oauth/consent'
     | '/api/public/banners'
     | '/api/public/service-image'
     | '/api/public/hooks/dispatch-alerts'
@@ -385,6 +422,7 @@ export interface RootRouteChildren {
   DeleteAccountRoute: typeof DeleteAccountRoute
   JoinExpertRoute: typeof JoinExpertRoute
   JoinMerchantRoute: typeof JoinMerchantRoute
+  McpRoute: typeof McpRoute
   MyadminRoute: typeof MyadminRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundCancellationPolicyRoute: typeof RefundCancellationPolicyRoute
@@ -394,8 +432,10 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   GoCodeRoute: typeof GoCodeRoute
   StoreSlugRoute: typeof StoreSlugRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicBannersRoute: typeof ApiPublicBannersRoute
   ApiPublicServiceImageRoute: typeof ApiPublicServiceImageRoute
   ApiPublicHooksDispatchAlertsRoute: typeof ApiPublicHooksDispatchAlertsRoute
@@ -449,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/join-merchant'
       fullPath: '/join-merchant'
       preLoaderRoute: typeof JoinMerchantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/myadmin': {
@@ -514,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsAndConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -547,6 +601,13 @@ declare module '@tanstack/react-router' {
       path: '/store/$slug'
       fullPath: '/store/$slug'
       preLoaderRoute: typeof StoreSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/banners': {
@@ -646,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeleteAccountRoute: DeleteAccountRoute,
   JoinExpertRoute: JoinExpertRoute,
   JoinMerchantRoute: JoinMerchantRoute,
+  McpRoute: McpRoute,
   MyadminRoute: MyadminRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundCancellationPolicyRoute: RefundCancellationPolicyRoute,
@@ -655,8 +717,11 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   GoCodeRoute: GoCodeRoute,
   StoreSlugRoute: StoreSlugRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicBannersRoute: ApiPublicBannersRoute,
   ApiPublicServiceImageRoute: ApiPublicServiceImageRoute,
   ApiPublicHooksDispatchAlertsRoute: ApiPublicHooksDispatchAlertsRoute,

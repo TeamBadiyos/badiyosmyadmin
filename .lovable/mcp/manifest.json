@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "sdk_version": "3.8.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://emclphebsmdkiisqsxhc.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "badiyos-command-center",
+      "version": "1.0.0",
+      "title": "Badiyos Command Center"
+    },
+    "tools": [
+      {
+        "name": "get_overview",
+        "title": "Overview",
+        "description": "Scoped orders, GMV, net sales, AOV, new/repeat customers, cancellations and experts versus the previous equal-length period.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_bookings_trend",
+        "title": "Booking trends",
+        "description": "Order counts and GMV grouped by IST day, week, hour, weekday, service or area.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "group_by": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "hour",
+                "weekday",
+                "service",
+                "area"
+              ],
+              "description": "Grouping for booking trends; default day."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_customer_metrics",
+        "title": "Customer metrics",
+        "description": "Scoped new/repeat customers, churn, signup cohorts and top areas; no customer identities.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_expert_metrics",
+        "title": "Expert metrics",
+        "description": "Jobs, hours, payout snapshots, cancellations and ratings by expert UUID, without names or contacts.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_ops_sla",
+        "title": "Operations SLA",
+        "description": "Assignment and arrival times, instant 30-minute arrival performance, scheduled on-time arrivals and area/hour delays.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_finance",
+        "title": "Finance",
+        "description": "Scoped sales, GST, discounts, refunds, payout snapshots, wallet movements and matched settled gateway fees.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_marketing",
+        "title": "Marketing",
+        "description": "Scoped signup/referral counts, coupon usage and attributed broadcasts; global campaign/click counts only for unrestricted staff.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_cancellations",
+        "title": "Cancellations",
+        "description": "Cancellation counts by normalized reason, actor, service and IST hour; never free-text reasons.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_support",
+        "title": "Support",
+        "description": "Scoped ticket counts by normalized category/status and resolution time; no messages or customer information.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_available_reports",
+        "title": "Available analytics reports",
+        "description": "List all predefined read-only reports, supported filters, definitions and data limitations for signed-in staff.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

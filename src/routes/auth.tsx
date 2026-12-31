@@ -2,9 +2,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import badiyoLogo from "@/assets/badiyos-wordmark-green.png.asset.json";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (s: Record<string, unknown>): { next?: string } =>
+    typeof s["next"] === "string" ? { next: oauthReturnPath(s["next"]) } : {},
   head: () => ({
     meta: [
       { title: "Sign in — Badiyos Command Center" },
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(() => {
@@ -66,7 +70,7 @@ function AuthPage() {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (supabase.rpc as any)("staff_touch_login").then(() => {}, () => {});
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: next ?? "/dashboard", replace: true });
   }
 
   return (

@@ -1,0 +1,4 @@
+ALTER FUNCTION public.mcp_log_call(text,text,integer) SECURITY INVOKER;
+GRANT INSERT(tool_name,outcome,row_count) ON public.mcp_access_log TO authenticated;
+CREATE POLICY mcp_log_staff_append ON public.mcp_access_log FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_active_staff(auth.uid(),ARRAY['super_admin','ops_manager','area_partner'])) AND tool_name IN ('get_overview','get_bookings_trend','get_customer_metrics','get_expert_metrics','get_ops_sla','get_finance','get_marketing','get_cancellations','get_support','list_available_reports') AND outcome IN ('started','success','error') AND row_count BETWEEN 0 AND 500);
+ALTER POLICY mcp_log_super_admin_read ON public.mcp_access_log USING ((SELECT public.is_active_staff(auth.uid(),ARRAY['super_admin'])));
