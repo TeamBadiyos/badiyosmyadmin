@@ -2,6 +2,11 @@
 
 After republishing, add `https://badiyos.com/mcp` as the remote MCP URL in Claude and complete OAuth using an active Command Center staff account. Existing staff city/zone permissions and saved city selection apply. No shared key or arbitrary SQL endpoint exists.
 
+## Claude automatic registration troubleshooting
+On 31 December 2026, the published protected-resource metadata correctly pointed to the direct Supabase Auth issuer, but the issuer discovery document did not advertise `registration_endpoint`. OAuth being enabled does not prove Dynamic Client Registration (DCR) is enabled. Publishing was requested to apply the managed integration configuration; completion and DCR must be checked separately.
+
+If discovery still omits `registration_endpoint` after deployment, reconnect the project's Supabase connection and publish again, or enable dynamic client registration under Supabase Authentication → OAuth Server. Keep the public Site URL `https://badiyos.com` and Authorization Path `/.lovable/oauth/consent`. Recheck the issuer's discovery document before selecting automatic registration in Claude. Do not invent discovery metadata, add a proxy registration endpoint, substitute session tokens, or weaken staff/RLS checks. No OAuth client or secret has been created as a fallback.
+
 ## Reports
 `get_overview`, `get_bookings_trend`, `get_customer_metrics`, `get_expert_metrics`, `get_ops_sla`, `get_finance`, `get_marketing`, `get_cancellations`, `get_support`, `list_available_reports`.
 
