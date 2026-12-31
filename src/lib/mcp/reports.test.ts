@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { REPORTS, reportParams } from './reports';
 import { oauthReturnPath, authorizationRedirect } from '../oauth-return-path';
 

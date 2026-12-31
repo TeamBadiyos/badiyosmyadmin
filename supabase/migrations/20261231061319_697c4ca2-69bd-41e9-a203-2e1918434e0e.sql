@@ -1,0 +1,12 @@
+DO $$ DECLARE d text; BEGIN
+ d:=pg_get_functiondef('public.mcp_analytics_report(text,date,date,uuid,text,uuid,text)'::regprocedure);
+ IF position('public.cc_visible_cities() IS NULL' IN d)=0 OR position('AND (_service IS NULL OR EXISTS(SELECT 1 FROM analytics.orders_v o WHERE o.service=_service AND o.city_id=l.city_id AND o.zone_id IS NOT DISTINCT FROM l.zone_id))' IN d)=0 THEN RAISE EXCEPTION 'Expected analytics scope clauses missing'; END IF;
+ d:=replace(d,'public.cc_visible_cities() IS NULL','NOT EXISTS(SELECT 1 FROM public.cities visible_city WHERE NOT(visible_city.id=ANY(coalesce(public.cc_visible_cities(),ARRAY[]::uuid[]))))');
+ d:=replace(d,'AND (_service IS NULL OR EXISTS(SELECT 1 FROM analytics.orders_v o WHERE o.service=_service AND o.city_id=l.city_id AND o.zone_id IS NOT DISTINCT FROM l.zone_id))','AND _service IS NULL');
+ d:=replace(d,'''wallet_movements'',coalesce(jsonb_agg(to_jsonb(t)),''[]''::jsonb)','''wallet_movements'',CASE WHEN _service IS NOT NULL THEN NULL ELSE coalesce(jsonb_agg(to_jsonb(t)),''[]''::jsonb) END,''wallet_note'',''Account-level movements use effective_at; no reliable service attribution is stored. Service-filtered wallet totals are unavailable.''');
+ EXECUTE d;
+END $$;
+CREATE OR REPLACE VIEW analytics.lucky_draw_v WITH (security_invoker=true,security_barrier=true) AS
+ SELECT c.id,c.created_at,c.winners_published,(SELECT count(*) FROM public.lucky_draw_prizes p WHERE p.campaign_id=c.id) AS prize_types,(SELECT coalesce(sum(p.quantity),0) FROM public.lucky_draw_prizes p WHERE p.campaign_id=c.id) AS prizes,(SELECT count(*) FROM public.lucky_draw_winners w WHERE w.campaign_id=c.id) AS winners
+ FROM public.lucky_draw_campaigns c WHERE public.is_active_staff(auth.uid(),ARRAY['super_admin','ops_manager']) AND NOT EXISTS(SELECT 1 FROM public.cities city_scope WHERE NOT(city_scope.id=ANY(public.staff_allowed_city_ids())) OR NOT(city_scope.id=ANY(coalesce(public.cc_visible_cities(),ARRAY[]::uuid[]))));
+ALTER POLICY mcp_log_staff_append ON public.mcp_access_log WITH CHECK ((SELECT public.is_active_staff((SELECT auth.uid()),ARRAY['super_admin','ops_manager','area_partner'])) AND tool_name IN ('get_overview','get_bookings_trend','get_customer_metrics','get_expert_metrics','get_ops_sla','get_finance','get_marketing','get_cancellations','get_support','list_available_reports') AND outcome IN ('started','success','error') AND row_count BETWEEN 0 AND 500);
