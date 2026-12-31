@@ -1,0 +1,1 @@
+ALTER POLICY mcp_log_super_admin_read ON public.mcp_access_log USING ((SELECT public.is_active_staff((SELECT auth.uid()),ARRAY['super_admin'])));
