@@ -179,7 +179,7 @@
       {
         "name": "get_expert_metrics",
         "title": "Expert metrics",
-        "description": "Jobs, hours, payout snapshots, cancellations and ratings by expert UUID, without names or contacts.",
+        "description": "Jobs, hours, payout snapshots, cancellations and ratings by expert UUID. Expert names only for Super Admin; no contacts.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,
@@ -491,7 +491,7 @@
       {
         "name": "list_experts",
         "title": "Expert directory",
-        "description": "Super Admin: scoped expert names, masked phones, skills, zones, status, joined date, ratings and jobs.",
+        "description": "Super Admin: scoped expert names, masked phones, skills, zones, status, joined date, lifetime ratings/jobs and date-filtered period jobs/hours/ratings.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,
