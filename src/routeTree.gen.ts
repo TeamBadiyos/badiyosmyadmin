@@ -30,6 +30,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedScanRedeemRouteImport } from './routes/_authenticated/scan-redeem'
 import { Route as GoCodeRouteImport } from './routes/go.$code'
 import { Route as MyadminLoginRouteImport } from './routes/myadmin.login'
+import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicBannersRouteImport } from './routes/api/public/banners'
@@ -148,6 +149,11 @@ const MyadminLoginRoute = MyadminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => MyadminRoute,
 } as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreSlugRoute = StoreSlugRouteImport.update({
   id: '/store/$slug',
   path: '/store/$slug',
@@ -232,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/store/$slug': typeof StoreSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/store/$slug': typeof StoreSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
@@ -300,6 +308,7 @@ export interface FileRoutesById {
   '/_authenticated/scan-redeem': typeof AuthenticatedScanRedeemRoute
   '/go/$code': typeof GoCodeRoute
   '/myadmin/login': typeof MyadminLoginRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/store/$slug': typeof StoreSlugRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/banners': typeof ApiPublicBannersRoute
@@ -335,6 +344,7 @@ export interface FileRouteTypes {
     | '/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
+    | '/oauth/consent'
     | '/store/$slug'
     | '/.lovable/oauth/consent'
     | '/api/public/banners'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
+    | '/oauth/consent'
     | '/store/$slug'
     | '/.lovable/oauth/consent'
     | '/api/public/banners'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/_authenticated/scan-redeem'
     | '/go/$code'
     | '/myadmin/login'
+    | '/oauth/consent'
     | '/store/$slug'
     | '/.lovable/oauth/consent'
     | '/api/public/banners'
@@ -434,6 +446,7 @@ export interface RootRouteChildren {
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   GoCodeRoute: typeof GoCodeRoute
+  OauthConsentRoute: typeof OauthConsentRoute
   StoreSlugRoute: typeof StoreSlugRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicBannersRoute: typeof ApiPublicBannersRoute
@@ -596,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyadminLoginRouteImport
       parentRoute: typeof MyadminRoute
     }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/store/$slug': {
       id: '/store/$slug'
       path: '/store/$slug'
@@ -720,6 +740,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   GoCodeRoute: GoCodeRoute,
+  OauthConsentRoute: OauthConsentRoute,
   StoreSlugRoute: StoreSlugRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicBannersRoute: ApiPublicBannersRoute,
