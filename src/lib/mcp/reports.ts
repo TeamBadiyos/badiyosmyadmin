@@ -3,7 +3,7 @@ export const REPORTS = [
   { name: 'get_overview', title: 'Overview', description: 'Scoped orders, GMV, net sales, AOV, new/repeat customers, cancellations and experts versus the previous equal-length period.' },
   { name: 'get_bookings_trend', title: 'Booking trends', description: 'Order counts and GMV grouped by IST day, week, hour, weekday, service or area.' },
   { name: 'get_customer_metrics', title: 'Customer metrics', description: 'Scoped new/repeat customers, churn, signup cohorts and top areas; no customer identities.' },
-  { name: 'get_expert_metrics', title: 'Expert metrics', description: 'Jobs, hours, payout snapshots, cancellations and ratings by expert UUID, without names or contacts.' },
+  { name: 'get_expert_metrics', title: 'Expert metrics', description: 'Jobs, hours, payout snapshots, cancellations and ratings by expert UUID. Expert names only for Super Admin; no contacts.' },
   { name: 'get_ops_sla', title: 'Operations SLA', description: 'Assignment and arrival times, instant 30-minute arrival performance, scheduled on-time arrivals and area/hour delays.' },
   { name: 'get_finance', title: 'Finance', description: 'Scoped sales, GST, discounts, refunds, payout snapshots, wallet movements and matched settled gateway fees.' },
   { name: 'get_marketing', title: 'Marketing', description: 'Scoped signup/referral counts, coupon usage and attributed broadcasts; global campaign/click counts only for unrestricted staff.' },

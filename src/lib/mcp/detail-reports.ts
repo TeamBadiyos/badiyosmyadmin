@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { reportParams, rangeSchema, type ReportInput } from './reports';
 export const DETAIL_REPORTS = [
-  { name: 'list_experts', title: 'Expert directory', description: 'Super Admin: scoped expert names, masked phones, skills, zones, status, joined date, ratings and jobs.' },
+  { name: 'list_experts', title: 'Expert directory', description: 'Super Admin: scoped expert names, masked phones, skills, zones, status, joined date, lifetime ratings/jobs and date-filtered period jobs/hours/ratings.' },
   { name: 'get_expert_statement', title: 'Expert statement', description: 'Super Admin: effective-date wallet entries, normalized earning/debit types, linked booking numbers, running ledger balance, totals, jobs, hours and tracked leave.' },
   { name: 'get_bookings_detail', title: 'Booking details', description: 'Super Admin: scoped booking times, service, customer/expert names, masked customer phone, zone, bill and payout snapshots.' },
   { name: 'list_customers', title: 'Customer directory', description: 'Super Admin: customers with accessible orders in the selected period, masked phones, scoped lifetime counters, coupons and current wallet.' },
