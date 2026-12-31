@@ -13,7 +13,7 @@
   "mcp": {
     "server": {
       "name": "badiyos-command-center",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "title": "Badiyos Command Center"
     },
     "tools": [
@@ -474,6 +474,584 @@
         "name": "list_available_reports",
         "title": "Available analytics reports",
         "description": "List all predefined read-only reports, supported filters, definitions and data limitations for signed-in staff.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_experts",
+        "title": "Expert directory",
+        "description": "Super Admin: scoped expert names, masked phones, skills, zones, status, joined date, ratings and jobs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_expert_statement",
+        "title": "Expert statement",
+        "description": "Super Admin: effective-date wallet entries, normalized earning/debit types, linked booking numbers, running ledger balance, totals, jobs, hours and tracked leave.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_bookings_detail",
+        "title": "Booking details",
+        "description": "Super Admin: scoped booking times, service, customer/expert names, masked customer phone, zone, bill and payout snapshots.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_customers",
+        "title": "Customer directory",
+        "description": "Super Admin: customers with accessible orders in the selected period, masked phones, scoped lifetime counters, coupons and current wallet.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_customer_detail",
+        "title": "Customer details",
+        "description": "Super Admin: find an accessible customer by ID or name and read scoped bookings, coupons, referrals and current wallet.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_partner_detail",
+        "title": "Partner details",
+        "description": "Super Admin: one accessible partner, plan, masked phone, city/zone, commission lines and payout batches.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_lucky_draw_detail",
+        "title": "Lucky Draw details",
+        "description": "Super Admin: campaigns overlapping the period, prizes, scoped winner names, coupon status and leaderboard adjustments. Requires all-city access and no scope filter.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_mcp_read_tables",
+        "title": "Approved read tables",
+        "description": "Super Admin: list curated, privacy-reviewed mcp_read views and columns. No arbitrary SQL or unreviewed tables.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,
