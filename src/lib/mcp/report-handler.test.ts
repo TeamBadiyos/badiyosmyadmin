@@ -8,9 +8,9 @@ const answer = (data: unknown, error: unknown = null) => ({ abortSignal: () => P
 beforeEach(() => { rpc.mockReset(); factory.mockReset(); factory.mockReturnValue({ rpc }); });
 describe('analytics caller and log contract', () => {
   it('records start and success while returning only the aggregate response', async () => {
-    rpc.mockImplementation((name: string) => answer(name === 'mcp_analytics_report' ? { report: 'get_overview', data: { periods: [{ bookings: 2, gmv: 100 }] } } : null));
+    rpc.mockImplementation((name: string) => answer(name === 'mcp_named_analytics_report' ? { report: 'get_overview', data: { periods: [{ bookings: 2, gmv: 100 }] } } : null));
     const result = await runReport('get_overview', {}, context);
-    expect(rpc.mock.calls.map(call => [call[0], call[1]._outcome])).toEqual([['mcp_log_call','started'],['mcp_analytics_report',undefined],['mcp_log_call','success']]);
+    expect(rpc.mock.calls.map(call => [call[0], call[1]._outcome])).toEqual([['mcp_log_call','started'],['mcp_named_analytics_report',undefined],['mcp_log_call','success']]);
     expect(rpc.mock.calls[2][1]).toEqual({ _tool: 'get_overview', _outcome: 'success', _rows: 1 });
     expect(result.content[0].text).toContain('"gmv":100');
     expect(rpc.mock.calls[0][1]).not.toHaveProperty('data');
@@ -21,7 +21,7 @@ describe('analytics caller and log contract', () => {
     expect(rpc).toHaveBeenCalledTimes(1);
   });
   it('logs errors without echoing source errors or private data', async () => {
-    rpc.mockImplementation((name: string) => name === 'mcp_analytics_report' ? answer(null,{ message: 'Customer phone +919999999999' }) : answer(null));
+    rpc.mockImplementation((name: string) => name === 'mcp_named_analytics_report' ? answer(null,{ message: 'Customer phone +919999999999' }) : answer(null));
     await expect(runReport('get_overview', {}, context)).rejects.toThrow('Report unavailable');
     expect(rpc.mock.calls[2][1]).toEqual({ _tool: 'get_overview', _outcome: 'error', _rows: 0 });
   });

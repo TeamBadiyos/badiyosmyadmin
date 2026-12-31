@@ -1,5 +1,6 @@
 import { ToolError, type ToolContext } from '@lovable.dev/mcp-js';
 import { reportParams, REPORTS, type ReportName, type ReportInput } from './reports';
+import { DETAIL_REPORTS } from './detail-reports';
 import { supabaseForUser } from './supabase';
 
 export async function runReport(name: ReportName | 'list_available_reports', input: ReportInput, ctx: ToolContext) {
@@ -13,7 +14,7 @@ export async function runReport(name: ReportName | 'list_available_reports', inp
   await log('started', 0);
   try {
     const params = name === 'list_available_reports' ? null : reportParams(name, input);
-    const result = params ? await sb.rpc('mcp_analytics_report', params).abortSignal(ctx.signal) : { data: { reports: REPORTS.map(({ name, title, description }) => ({ name, title, description })), timezone: 'Asia/Kolkata', currency: 'INR', access: 'Staff-only; existing city/zone permissions apply. No PII, business writes or arbitrary SQL.', filters: ['from', 'to', 'city (UUID)', 'zone (UUID)', 'service'], unavailable: ['Historical online hours / utilisation / no-show events', 'Reliable net profit / margin', 'City attribution of unbooked signups or unlinked broadcasts'] }, error: null };
+    const result = params ? await sb.rpc('mcp_named_analytics_report', params).abortSignal(ctx.signal) : { data: { super_admin_detail_reports: DETAIL_REPORTS.map(({ name, title, description }) => ({ name, title, description })), reports: REPORTS.map(({ name, title, description }) => ({ name, title, description })), timezone: 'Asia/Kolkata', currency: 'INR', access: 'Staff-only; existing city/zone permissions apply. Aggregate reports remain anonymous except Super Admin expert names. Detail tools require Super Admin and return names and masked phones only; no sensitive fields, business writes or arbitrary SQL.', filters: ['from', 'to', 'city (UUID)', 'zone (UUID)', 'service'], unavailable: ['Historical online hours / utilisation / no-show events', 'Reliable net profit / margin', 'City attribution of unbooked signups or unlinked broadcasts'] }, error: null };
     if (result.error) throw new ToolError('Report unavailable for the requested staff scope or filters');
     // Only database-built allowlisted aggregates are serialized; never source rows or error details.
     const text = JSON.stringify(result.data);
