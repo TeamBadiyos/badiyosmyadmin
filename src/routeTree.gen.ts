@@ -42,6 +42,7 @@ import { Route as ApiPublicOffersCreatePaymentRouteImport } from './routes/api/p
 import { Route as ApiPublicOffersVerifyPaymentRouteImport } from './routes/api/public/offers/verify-payment'
 import { Route as ApiPublicWalletCreateTopupRouteImport } from './routes/api/public/wallet/create-topup'
 import { Route as ApiPublicWalletVerifyTopupRouteImport } from './routes/api/public/wallet/verify-topup'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -216,6 +217,12 @@ const ApiPublicWalletVerifyTopupRoute =
     path: '/api/public/wallet/verify-topup',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/api/public/offers/verify-payment': typeof ApiPublicOffersVerifyPaymentRoute
   '/api/public/wallet/create-topup': typeof ApiPublicWalletCreateTopupRoute
   '/api/public/wallet/verify-topup': typeof ApiPublicWalletVerifyTopupRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -284,6 +292,7 @@ export interface FileRoutesByTo {
   '/api/public/offers/verify-payment': typeof ApiPublicOffersVerifyPaymentRoute
   '/api/public/wallet/create-topup': typeof ApiPublicWalletCreateTopupRoute
   '/api/public/wallet/verify-topup': typeof ApiPublicWalletVerifyTopupRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -320,6 +329,7 @@ export interface FileRoutesById {
   '/api/public/offers/verify-payment': typeof ApiPublicOffersVerifyPaymentRoute
   '/api/public/wallet/create-topup': typeof ApiPublicWalletCreateTopupRoute
   '/api/public/wallet/verify-topup': typeof ApiPublicWalletVerifyTopupRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -356,6 +366,7 @@ export interface FileRouteTypes {
     | '/api/public/offers/verify-payment'
     | '/api/public/wallet/create-topup'
     | '/api/public/wallet/verify-topup'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -390,6 +401,7 @@ export interface FileRouteTypes {
     | '/api/public/offers/verify-payment'
     | '/api/public/wallet/create-topup'
     | '/api/public/wallet/verify-topup'
+    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
@@ -425,6 +437,7 @@ export interface FileRouteTypes {
     | '/api/public/offers/verify-payment'
     | '/api/public/wallet/create-topup'
     | '/api/public/wallet/verify-topup'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -458,6 +471,7 @@ export interface RootRouteChildren {
   ApiPublicOffersVerifyPaymentRoute: typeof ApiPublicOffersVerifyPaymentRoute
   ApiPublicWalletCreateTopupRoute: typeof ApiPublicWalletCreateTopupRoute
   ApiPublicWalletVerifyTopupRoute: typeof ApiPublicWalletVerifyTopupRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -693,6 +707,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWalletVerifyTopupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -754,6 +775,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOffersVerifyPaymentRoute: ApiPublicOffersVerifyPaymentRoute,
   ApiPublicWalletCreateTopupRoute: ApiPublicWalletCreateTopupRoute,
   ApiPublicWalletVerifyTopupRoute: ApiPublicWalletVerifyTopupRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

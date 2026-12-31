@@ -13,7 +13,7 @@
   "mcp": {
     "server": {
       "name": "badiyos-command-center",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "title": "Badiyos Command Center"
     },
     "tools": [
@@ -968,8 +968,8 @@
       },
       {
         "name": "list_mcp_read_tables",
-        "title": "Approved read tables",
-        "description": "Super Admin: list curated, privacy-reviewed mcp_read views and columns. No arbitrary SQL or unreviewed tables.",
+        "title": "MEG statements",
+        "description": "Super Admin: scoped monthly MEG drafts/approvals, attendance deductions, earnings, top-ups and travel totals with masked phones.",
         "annotations": {
           "readOnlyHint": true,
           "destructiveHint": false,
@@ -981,6 +981,68 @@
           "type": "object",
           "properties": {},
           "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_meg_statements",
+        "title": "MEG statements",
+        "description": "Super Admin: scoped monthly guarantee drafts and approved statements, attendance deductions, earnings, top-ups and travel totals; names and always-masked phones. No notes or writes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Inclusive IST start date YYYY-MM-DD; default 29 days before today."
+            },
+            "to": {
+              "type": "string",
+              "description": "Inclusive IST end date YYYY-MM-DD; default today. Maximum 366 days."
+            },
+            "city": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed city UUID; existing selected city and permissions still apply."
+            },
+            "zone": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Optional allowed zone UUID; never expands staff zone access."
+            },
+            "expert_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0,
+              "description": "Zero-based page offset. Repeat with offset + limit while has_more is true."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
       }

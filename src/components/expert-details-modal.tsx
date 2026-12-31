@@ -12,6 +12,7 @@ import {
   type KycStatus,
   TRAINING_DAYS,
 } from "@/lib/experts.functions";
+import { MEGExpertCard } from "@/components/meg-page";
 import { ExpertTrainingModeCard } from "@/components/expert-training-mode-card";
 import { ExpertGrowthPartnerCard } from "@/components/expert-growth-partner-card";
 import { ExpertLocationMap } from "@/components/expert-location-map";
@@ -447,6 +448,7 @@ export function ExpertDetailsModal({
                   <p className="mt-3 text-[12px] text-destructive">{actionError}</p>
                 )}
               </section>
+              <MEGExpertCard expertId={expertId} role={role} />
               <ExpertTrainingModeCard
                 expertId={data.id}
                 name={data.name}

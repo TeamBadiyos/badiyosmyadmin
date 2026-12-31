@@ -39,6 +39,7 @@ export type LedgerEntry = {
   created_at: string;
   adjustment_date: string | null;
   is_manual_adjustment: boolean;
+  entry_kind: string | null;
   pnl_tag: PnlTag | null;
   pnl_expense_category: string | null;
 };
@@ -131,7 +132,7 @@ export const listOwnerLedger = createServerFn({ method: "GET" })
     const role = await requireStaff(context.supabase, context.userId, ["super_admin", "ops_manager"]);
     const { data: rows, error } = await context.supabase
       .from("wallet_ledger")
-      .select("id, amount, type, reason, created_at, adjustment_date, pnl_tag, pnl_expense_category")
+      .select("id, amount, type, reason, created_at, adjustment_date, pnl_tag, pnl_expense_category, entry_kind")
       .eq("owner_type", data.owner_type)
       .eq("owner_id", data.owner_id)
       .order("effective_at", { ascending: false }).order("created_at", { ascending: false })
@@ -149,7 +150,8 @@ export const listOwnerLedger = createServerFn({ method: "GET" })
       reason: r.reason,
       created_at: r.created_at,
       adjustment_date: r.adjustment_date,
-      is_manual_adjustment: manualIds.has(r.id),
+      is_manual_adjustment: manualIds.has(r.id) && r.entry_kind !== "travel_fee_debit",
+      entry_kind: r.entry_kind,
       pnl_tag: (r.pnl_tag ?? null) as PnlTag | null,
       pnl_expense_category: r.pnl_expense_category ?? null,
     }));

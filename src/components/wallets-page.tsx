@@ -61,6 +61,8 @@ const fmtBalance = (n: number) => {
 
 type Role = "super_admin" | "ops_manager" | "area_partner" | "finance" | null;
 
+import { TravelDebitDialog } from "@/components/meg-page";
+
 export function WalletsPage({ role }: { role: Role }) {
   // Merchant money lives only in Finance → Merchants; the old "Merchant Payouts" batches are hidden (data kept).
   // Service pay rates moved to Clean Home / Clean Auto → Services.
@@ -255,6 +257,7 @@ function LedgerCard({
   role: Role;
 }) {
   const fetchLedger = useServerFn(listOwnerLedger);
+  const [travelOpen, setTravelOpen] = useState(false);
   const [editing, setEditing] = useState<LedgerEntry | null>(null);
   const [deleting, setDeleting] = useState<LedgerEntry | null>(null);
   const { data = [], isLoading } = useQuery({
@@ -274,6 +277,7 @@ function LedgerCard({
             Balance: <span className="font-semibold text-foreground">{inr.format(owner.balance)}</span>
           </p>
         </div>
+        {role === "super_admin" && <Button variant="outline" size="sm" onClick={() => setTravelOpen(true)}>Travel Fee (Debit)</Button>}
         {role === "super_admin" && (
           <button
             onClick={onAdjust}
@@ -311,6 +315,7 @@ function LedgerCard({
                 {inr.format(e.amount)}
               </span>
             </div>
+            {e.entry_kind === "travel_fee_debit" && <p className="mt-1 text-[13px] font-bold text-destructive">Travel Fee (Debit)</p>}
             <p className="mt-1 text-[13px] text-foreground">{e.reason}</p>
             <p className="text-[11px] text-muted-foreground">
               {e.adjustment_date ? `Adjustment date: ${format(parseISO(e.adjustment_date), "dd/MM/yyyy")}` : new Date(e.created_at).toLocaleString()}
@@ -326,6 +331,7 @@ function LedgerCard({
           </div>
         ))}
       </div>
+      {travelOpen && <TravelDebitDialog expertId={owner.id} onClose={() => setTravelOpen(false)} />}
       {editing && <AdjustModal owners={[owner]} initialOwner={owner} entry={editing} onClose={() => setEditing(null)} />}
       {deleting && <DeleteAdjustmentDialog entry={deleting} owner={owner} onClose={() => setDeleting(null)} />}
     </div>
@@ -382,6 +388,8 @@ function AdjustModal({
     onError: (e) => setError(e instanceof Error ? e.message : "Failed"),
   });
 
+  if (!entry && type === "debit") return <TravelDebitDialog expertId={ownerKey.split(":")[1] ?? initialOwner.id} onClose={onClose} />;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-0 sm:p-6 bg-foreground/50"
@@ -429,7 +437,7 @@ function AdjustModal({
                 className="w-full h-11 px-3 rounded-[14px] border border-border bg-card text-[14px]"
               >
                 <option value="credit">Credit</option>
-                <option value="debit">Debit</option>
+                <option value="debit">Travel Fee (Debit)</option>
               </select>
             </Field>
             <Field label="Amount (₹)">

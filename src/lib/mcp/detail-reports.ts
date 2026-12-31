@@ -8,6 +8,7 @@ export const DETAIL_REPORTS = [
   { name: 'get_customer_detail', title: 'Customer details', description: 'Super Admin: find an accessible customer by ID or name and read scoped bookings, coupons, referrals and current wallet.' },
   { name: 'get_partner_detail', title: 'Partner details', description: 'Super Admin: one accessible partner, plan, masked phone, city/zone, commission lines and payout batches.' },
   { name: 'get_lucky_draw_detail', title: 'Lucky Draw details', description: 'Super Admin: campaigns overlapping the period, prizes, scoped winner names, coupon status and leaderboard adjustments. Requires all-city access and no scope filter.' },
+  { name: 'get_meg_statements', title: 'MEG statements', description: 'Super Admin: scoped monthly MEG drafts/approvals, attendance deductions, earnings, top-ups and travel totals with masked phones.' },
   { name: 'list_mcp_read_tables', title: 'Approved read tables', description: 'Super Admin: list curated, privacy-reviewed mcp_read views and columns. No arbitrary SQL or unreviewed tables.' },
 ] as const;
 export type DetailName = typeof DETAIL_REPORTS[number]['name'];

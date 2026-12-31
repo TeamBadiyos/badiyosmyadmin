@@ -34,6 +34,7 @@ import { StoreCategoriesPage } from "@/components/store-categories-page";
 import { StoreSettingsPage } from "@/components/store-settings-page";
 import { TaskTypesPage } from "@/components/task-types-page";
 import { BannersPage } from "@/components/banners-page";
+import { MEGPage } from "@/components/meg-page";
 import { WalletsPage } from "@/components/wallets-page";
 import { ReferralsPage } from "@/components/referrals-page";
 import { RolesPage } from "@/components/roles-page";
@@ -128,8 +129,11 @@ import badiyoLogo from "@/assets/badiyos-wordmark-green.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  validateSearch: (s: Record<string, unknown>): { tab?: string } =>
-    typeof s.tab === "string" && s.tab ? { tab: s.tab } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: string; megMonth?: string; megExpert?: string } => ({
+    ...(typeof s["tab"] === "string" && s["tab"] ? { tab: s["tab"] } : {}),
+    ...(typeof s["megMonth"] === "string" && /^\d{4}-\d{2}-01$/.test(s["megMonth"]) ? { megMonth: s["megMonth"] } : {}),
+    ...(typeof s["megExpert"] === "string" && /^[0-9a-f-]{36}$/i.test(s["megExpert"]) ? { megExpert: s["megExpert"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Badiyos Command Center" },
@@ -189,6 +193,7 @@ const NAV_ITEMS = [
   { key: "task-types", label: "Task Types", icon: ClipboardList },
   { key: "homepage", label: "Banners", icon: LayoutTemplate },
   { key: "wallets", label: "Payouts", icon: Wallet },
+  { key: "meg", label: "MEG", icon: ShieldCheck },
   { key: "partners", label: "Partners", icon: Handshake },
   { key: "referrals", label: "Referrals", icon: Gift },
   { key: "rewards", label: "Rewards", icon: Award },
@@ -301,7 +306,7 @@ const NAV_GROUPS = [
     id: "finance",
     label: "Finance",
     icon: Landmark,
-    keys: ["fin-overview", "settlements", "fin-settlements", "wallets", "fin-expenses", "fin-cust-invoices", "fin-wallet", "fin-refunds", "fin-tax", "reports"],
+    keys: ["fin-overview", "settlements", "fin-settlements", "wallets", "meg", "fin-expenses", "fin-cust-invoices", "fin-wallet", "fin-refunds", "fin-tax", "reports"],
   },
   {
     id: "settings",
@@ -772,6 +777,8 @@ function Shell() {
           <BannersPage />
         ) : active === "partners" ? (
           <PartnersPage role={role} />
+        ) : active === "meg" ? (
+          <MEGPage role={role} />
         ) : active === "wallets" ? (
           <WalletsPage role={role} />
         ) : active === "referrals" ? (
