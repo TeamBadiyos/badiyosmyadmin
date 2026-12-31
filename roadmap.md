@@ -56,3 +56,5 @@
 - [x] Repair Lucky Draw minute-only coupon guard and protect paid reservations from abandoned-checkout cleanup; rollback-only amount, mismatch, paid/unpaid cleanup tests and all 80 unit tests pass. Restored Rajshree’s CH-10882 through existing recovery: ₹152 paid, ₹144.50 coupon applied, one booking, audit recorded; latest status On the way. Signed-in CC visual verification unavailable without an external Supabase staff session.
 
 - [x] Fix ambiguous setting key in city slot saves; rollback-only authenticated Super Admin/Ops Manager saves, city isolation, audit, Solar-only permission and denied-access checks passed. Existing settings preserved. Signed-in slot controls remain unverified because a staff preview session is unavailable.
+
+- [ ] Add staff OAuth MCP, all requested PII-free predefined analytics reports and call logging; verify access, report logic, consent and manifest.
