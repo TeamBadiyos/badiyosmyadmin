@@ -60,3 +60,6 @@
 - [x] Add protected /mcp with all nine PII-free predefined analytics reports and list_available_reports; caller-scoped Supabase OAuth, existing city/zone RLS, security-invoker views/RPC and metadata-only logging. All three staff-role rollback checks, anonymous refusal, simulated consent approve/deny/expiry/failure checks, 93 tests and ten-tool manifest passed; no new security findings.
 - [x] Add /oauth/consent with legacy-path redirect; 98 tests and simulated browser direct-load/refresh/login-return, Allow/Deny, nonstaff denial, expiry/completed and failed-decision checks passed. Publication requested; existing MCP permissions unchanged.
 - [ ] Complete a real Claude staff OAuth connection at https://badiyos.com/mcp; DCR discovery now advertises registration_endpoint. Requires the user's Claude connection and staff login.
+
+- [ ] Expand protected MCP with Super Admin-only named detail reports, masked phones, curated read views, unchanged non-admin reports and durable call logging; verify scope and privacy.
+- [ ] Provide December top-expert statement sample from verified live data.
