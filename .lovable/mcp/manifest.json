@@ -519,35 +519,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -561,6 +532,30 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -599,35 +594,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -641,6 +607,17 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "expert_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "name_search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -679,35 +656,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -721,6 +669,35 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Exact expert or booking status, where supported."
+            },
+            "expert_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "expert": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -759,35 +736,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -801,6 +749,24 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -839,35 +805,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -881,6 +818,29 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "wash",
+                "solar",
+                "store",
+                "food",
+                "courier"
+              ],
+              "description": "Optional service; reports include hidden services too."
+            },
+            "customer_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "name_search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -919,35 +879,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -961,6 +892,17 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "partner_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
+            },
+            "name_search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
             }
           },
           "additionalProperties": false,
@@ -999,35 +941,6 @@
               "format": "uuid",
               "description": "Optional allowed zone UUID; never expands staff zone access."
             },
-            "service": {
-              "type": "string",
-              "enum": [
-                "clean",
-                "wash",
-                "solar",
-                "store",
-                "food",
-                "courier"
-              ],
-              "description": "Optional service; reports include hidden services too."
-            },
-            "id": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
-            },
-            "search": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100,
-              "description": "Name search. Statements and partner detail require exactly one match; choose an ID from the directory if ambiguous."
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 50,
-              "description": "Exact expert or booking status, where supported."
-            },
             "offset": {
               "type": "integer",
               "minimum": 0,
@@ -1041,6 +954,11 @@
               "maximum": 1000,
               "default": 200,
               "description": "Maximum rows per collection, 1–1000. Reduce for large responses."
+            },
+            "campaign_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Expert/customer/partner/campaign UUID, depending on the tool; for bookings this is the assigned expert UUID."
             }
           },
           "additionalProperties": false,

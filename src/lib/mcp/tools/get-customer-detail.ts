@@ -3,7 +3,7 @@ import { DETAIL_REPORTS, detailSchema } from '../detail-reports';
 import { runDetail } from '../detail-handler';
 export default defineTool({
   name: 'get_customer_detail', title: DETAIL_REPORTS[4].title, description: DETAIL_REPORTS[4].description,
-  inputSchema: detailSchema,
+  inputSchema: { from: detailSchema.from, to: detailSchema.to, city: detailSchema.city, zone: detailSchema.zone, offset: detailSchema.offset, limit: detailSchema.limit, service: detailSchema.service, customer_id: detailSchema.id, name_search: detailSchema.search },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  handler: (args, ctx) => runDetail('get_customer_detail', args, ctx),
+  handler: (args, ctx) => runDetail('get_customer_detail', { ...args, id: args.customer_id, search: args.name_search }, ctx),
 });

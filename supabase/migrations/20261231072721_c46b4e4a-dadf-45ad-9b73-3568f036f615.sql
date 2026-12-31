@@ -1,0 +1,21 @@
+CREATE OR REPLACE VIEW mcp_read.expert_ledger WITH (security_invoker=true,security_barrier=true) AS
+SELECT l.id AS entry_id,l.owner_id AS expert_id,l.effective_at,l.created_at,l.adjustment_date,l.type,l.amount,
+CASE WHEN l.type='debit' THEN -l.amount WHEN l.type='credit' THEN l.amount ELSE 0 END AS signed_amount,
+CASE WHEN lower(l.reason) LIKE 'booking payout:%' OR lower(l.reason) LIKE 'courier_order:%' THEN 'order_basic_earning' WHEN lower(l.reason) LIKE 'booking_cancel_fee:%' THEN 'cancellation_fee_earning' WHEN lower(l.reason) LIKE '%travel%' THEN 'travel_fee' WHEN lower(l.reason) LIKE '%guarantee%' THEN 'guarantee_top_up' WHEN lower(l.reason) LIKE '%tds%' THEN 'tds' WHEN lower(l.reason) LIKE '%payout%' OR lower(l.reason) LIKE '%withdraw%' THEN 'payout_withdrawal' WHEN l.adjustment_date IS NOT NULL OR lower(l.reason) LIKE '%adjust%' THEN 'adjustment' WHEN lower(l.reason) LIKE '%referral%' THEN 'referral_bonus' WHEN lower(l.reason) ~ '^reward: weekly bonus [0-9]+ hours$' THEN 'weekly_bonus_'||substring(lower(l.reason) FROM '([0-9]+) hours$')||'_hours' WHEN lower(l.reason) ~ '^reward: monthly bonus [0-9]+ hours$' THEN 'monthly_bonus_'||substring(lower(l.reason) FROM '([0-9]+) hours$')||'_hours' WHEN lower(l.reason) LIKE '%bonus%' THEN 'other_bonus' WHEN l.type='debit' THEN 'penalty_other_debit' ELSE 'other_credit' END AS category,
+b.booking_no,e.city_id,e.zone_id
+FROM public.wallet_ledger l JOIN mcp_read.experts e ON e.expert_id=l.owner_id AND l.owner_type='expert' LEFT JOIN mcp_read.bookings b ON b.booking_id::text=substring(l.reason FROM '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})') WHERE public.is_active_staff(auth.uid(),ARRAY['super_admin']);
+DO $$ DECLARE definition text; old_fragment text; new_fragment text; BEGIN
+SELECT pg_get_functiondef('public.mcp_detail_report(text,date,date,uuid,uuid,text,text,uuid,text,integer,integer)'::regprocedure) INTO definition;
+old_fragment:='ELSIF _report=''get_lucky_draw_detail'' THEN';
+new_fragment:='SELECT result||jsonb_build_object(''commission_total_rows'',(SELECT count(*) FROM mcp_read.partner_commissions c WHERE c.partner_id=chosen AND c.order_completed_at>=a AND c.order_completed_at<z AND (_service IS NULL OR c.business_line=_service)),''payout_total_rows'',(SELECT count(*) FROM mcp_read.partner_payouts pp WHERE pp.partner_id=chosen AND pp.period_start<=_to AND pp.period_end>=_from)) INTO result;
+ total_count:=greatest((result->>''commission_total_rows'')::bigint,(result->>''payout_total_rows'')::bigint);
+ELSIF _report=''get_lucky_draw_detail'' THEN';
+IF position(old_fragment IN definition)=0 THEN RAISE EXCEPTION 'Expected partner boundary not found'; END IF;
+definition:=replace(definition,old_fragment,new_fragment);
+old_fragment:='ELSE RAISE EXCEPTION ''Unknown detail report''; END IF;';
+new_fragment:='SELECT result||jsonb_build_object(''campaign_total_rows'',(SELECT count(*) FROM mcp_read.campaigns c WHERE (_id IS NULL OR c.campaign_id=_id) AND c.start_at<z AND c.end_at>=a),''prize_total_rows'',(SELECT count(*) FROM mcp_read.prizes p JOIN mcp_read.campaigns c ON c.campaign_id=p.campaign_id WHERE (_id IS NULL OR c.campaign_id=_id) AND c.start_at<z AND c.end_at>=a),''winner_total_rows'',(SELECT count(*) FROM mcp_read.winners w JOIN mcp_read.campaigns c ON c.campaign_id=w.campaign_id WHERE (_id IS NULL OR c.campaign_id=_id) AND c.start_at<z AND c.end_at>=a),''leaderboard_total_rows'',(SELECT count(*) FROM mcp_read.leaderboard l JOIN mcp_read.campaigns c ON c.campaign_id=l.campaign_id WHERE (_id IS NULL OR c.campaign_id=_id) AND c.start_at<z AND c.end_at>=a)) INTO result;
+ total_count:=greatest((result->>''campaign_total_rows'')::bigint,(result->>''prize_total_rows'')::bigint,(result->>''winner_total_rows'')::bigint,(result->>''leaderboard_total_rows'')::bigint);
+ELSE RAISE EXCEPTION ''Unknown detail report''; END IF;';
+IF position(old_fragment IN definition)=0 THEN RAISE EXCEPTION 'Expected Lucky Draw boundary not found'; END IF;
+EXECUTE replace(definition,old_fragment,new_fragment);
+END $$;
